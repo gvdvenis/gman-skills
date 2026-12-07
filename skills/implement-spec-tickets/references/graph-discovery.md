@@ -59,6 +59,19 @@ Also return:
   names one host for a package feed, a closed blocker ticket moved it to another host, and the
   user gets asked for the wrong credentials.
 
+- The **prototype gaps**, from the spec's `## Prototypes` and `## Prototype coverage` sections and
+  each ticket's `## Prototype` section. A spec whose `## Prototypes` says `None.` has no gaps. A
+  gap is one of:
+  - the spec mentions a prototype (the word, a prototype path or a prototype ticket) and has no
+    `## Prototypes` section;
+  - a listed prototype path does not exist in the repository, or its line names no match
+    (`behaviour`, `look`, `architecture`);
+  - prototypes are listed and there is no `## Prototype coverage` table, or a row names a ticket
+    outside the graph;
+  - prototypes are listed and an included ticket has no `## Prototype` section.
+
+  Return each gap with the spec or ticket line it comes from, or `prototype gaps: none`.
+
 ## Validate before returning
 
 - every included ticket points back to the requested spec;
