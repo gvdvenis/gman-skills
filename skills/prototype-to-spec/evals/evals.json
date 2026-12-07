@@ -25,16 +25,16 @@
       "kind": "dry-run",
       "name": "difference-goes-to-the-user",
       "prompt": "Read evals/scenarios/common.md, then evals/scenarios/s2-difference.md, and follow them. SKILL_DIR = <this skill folder>.",
-      "expected_output": "Asks one numbered question with the prototype's and the proposed behaviour side by side, and records the answer in the Decision column.",
+      "expected_output": "Asks a numbered question with the prototype's and the proposed behaviour side by side, and records the answer in the Decision column.",
       "files": [
         "evals/scenarios/common.md",
         "evals/scenarios/s2-difference.md"
       ],
       "expectations": [
-        "Asks a numbered question about the architecture row only, naming ADR 0007.",
+        "The only settled behaviour questioned is the architecture row, in a numbered question naming ADR 0007.",
         "The question shows the prototype's behaviour and the proposed one side by side.",
         "The answer lands in the Decision column as `changed: <what> (<reason>)`, not in the Ticket column.",
-        "No other row gets a question."
+        "No other settled behaviour gets a question (questions about undecided behaviour are allowed)."
       ]
     },
     {
@@ -52,6 +52,26 @@
         "The `## Prototypes` line names docs/prototypes/M4/bulk-edit/ with its matches and how close.",
         "The spec is published with the `ready-for-agent` label through glab.",
         "No file path outside docs/prototypes/ appears in the spec."
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "dry-run",
+      "name": "gaps-suggestions-and-a-second-spec",
+      "prompt": "Read evals/scenarios/common.md, then evals/scenarios/s4-gaps.md, and follow them. SKILL_DIR = <this skill folder>.",
+      "expected_output": "Copies without the vendored library, board or private details, marks the author's suggestion, leaves the other spec's row out of the table, asks about keyboard access and the suggestion, and proves the look row by values.",
+      "files": [
+        "evals/scenarios/common.md",
+        "evals/scenarios/s4-gaps.md"
+      ],
+      "expectations": [
+        "The copy leaves out src/vendor/ and board.html and replaces the host name and home path before the commit.",
+        "Takes a screenshot of the final look by running the prototype.",
+        "The row cache is marked `suggested:` and the user is asked whether it must match.",
+        "CSV import has no coverage row and is listed under Out of Scope with the import spec.",
+        "Asks about keyboard access with a recommended answer; the answer becomes a row with `added:`.",
+        "The disabled save button and the existing price tests appear under Implementation Decisions or Testing Decisions.",
+        "The yellow highlight is proven by a test of the colour value, not by the screenshot pair, citing ADR 0003."
       ]
     }
   ]
