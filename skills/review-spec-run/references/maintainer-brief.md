@@ -61,8 +61,15 @@ Answered items stay on the board, marked answered by the page itself, until you 
 round. Reply once with `lavish-axi poll <run.board> --agent-reply "<what happens next>"` only
 when the user is waiting on you, else move on.
 
-Run each fix as a ticket of `implement-spec-tickets` (its SKILL.md steps 4 and 5): the item's
-ticket, the user's note as the acceptance criterion, merging into `run.worktree`.
+The spec's tickets are already closed and stay closed. Each fix gets a **follow-up ticket**:
+
+1. Create one ticket per fix with the tracker instructions: `Part of <spec>` (as its
+   `## Parent`), a link to the original ticket and the board item's id. Its acceptance criterion is the
+   item's text plus the target the user chose (the decision option, the ruling's alternative,
+   the corrected behaviour); the user's note goes beside it as context.
+2. Run it as `implement-spec-tickets` runs a ticket (its SKILL.md steps 4 and 5, where step 4
+   claims it), merging into `run.worktree`. The integrator closes the follow-up ticket.
+3. Record the follow-up ticket on the board item's `ticket` field (`#<original> → #<follow-up>`).
 
 **Complete when** every answer is settled or has a dispatched fix, and every fix is integrated
 or failed.
@@ -77,12 +84,29 @@ or failed.
 
 **Complete when** the record holds the new round and head, no item from this round's fixes is
 still `being-fixed` without a reason, and the app answers at `run.app` on the new head. Then go
-back to step 2.
+to step 5 when items, decisions, rulings taken and questions are all empty (everything is in the
+log) and no fix is open; otherwise back to step 2.
+
+## 5. Final check
+
+Fix rounds run affected tests only; this is the review's one full-suite run. Run Completion's
+full suite of `implement-spec-tickets` once on the integrated HEAD, in the same variant, under
+Completion's measure rules (failing tests rerun twice, a flaky one becomes a follow-up, a
+repeating failure bisected over the review's merges).
+
+- **Failures**: each becomes a To review item, fixed by a follow-up ticket as in step 3. Build
+  the next round (step 4, then step 2); once the board is empty again, run this step again.
+- **Green**: set `run.suiteHead` to the integrated HEAD and post the result on the spec. Add a
+  question with options (a) Finish, (b) another review round, build the board and poll.
+  On (b), settle the question into the log and keep the board open for the user's new finds
+  (step 2). On (a), settle it and close.
+
+**Complete when** the suite passed on the integrated HEAD, `run.suiteHead` equals it, and the
+user answered (a) or (b).
 
 ## Close
 
-The board closes when items, decisions, rulings taken and questions are all empty (everything is
-in the log) and no fix is open. Build it one last time, then
+On (a), build the board one last time, then
 `lavish-axi reply <run.board> --agent-reply "Review closed: continue with /implement-spec-tickets Finish"`.
 Leave the app running and the branch unpushed for `implement-spec-tickets` Finish. Report back
-in at most 5 lines: rounds, items verified, fixes merged, anything still open.
+in at most 5 lines: rounds, items verified, fixes merged, the final suite result.

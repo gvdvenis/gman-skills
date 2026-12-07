@@ -25,7 +25,7 @@ Copy this checklist into the first status message and tick lines as they finish:
 - [ ] 5 Each finished ticket merged and closed, or its failure sent back
 - [ ] Completion: full suite passed on the final integrated HEAD
 - [ ] Run record written; review started or skipped
-- [ ] Finish: app and maintainer stopped, prototypes cleaned up and linked, pushed, pipeline
+- [ ] Finish: app and maintainer stopped, suite's HEAD checked, prototypes cleaned up and linked, pushed, pipeline
       checked, merge approved and done, cleaned up
 
 After every merge in step 5, go back to step 3: recompute the frontier and dispatch it. Move to
@@ -283,7 +283,8 @@ skill owns (its `references/run-record.md`):
 - `rulingsTaken`: one per `ruled:` line in the hand-backs, plus the substitute criteria and
   corrections the run acted on; each with why and the alternative.
 - `questions`: corrections and follow-ups that need the user's answer.
-- `run`: round 1, the parent branch, the integrated HEAD, the integration worktree, the
+- `run`: a new `id`, round 1, the parent branch, the integrated HEAD (also as `suiteHead`, the HEAD the full
+  suite passed on), the integration worktree, the
   repository root; `mergeRequest` only when one already exists.
 
 Then ask the user: start `/review-spec-run <spec>` now, or skip to Finish. The review board runs
@@ -305,25 +306,33 @@ order:
    stop; for `agent`, stop the background agent when it is still running.
    **Complete when** `run.app` no longer answers and no maintainer is running. Skip when no
    review ran.
-2. **Prototype cleanup.** When the spec has a `## Prototypes` section, ask the user, then
-   delete `docs/prototypes/<milestone-or-spec>/` in one commit on the integrated HEAD. Rewrite
+2. **Check the suite's HEAD.** The review board's final check runs the full suite once and sets
+   `run.suiteHead`; a skipped review leaves Completion's. When `run.suiteHead` equals the
+   integrated HEAD, go on. Only when they differ (something merged after the board closed),
+   run Completion's full suite again, same variant, under its measure rules, post the result
+   on the spec, and set `run.suiteHead`; the rest of the run record stays as it is.
+   **Complete when** `run.suiteHead` equals the integrated HEAD and its suite passed.
+3. **Prototype cleanup.** When the spec has a `## Prototypes` section, ask the user, then
+   delete the prototype folders its `## Prototypes` lines list (`docs/prototypes/<milestone-or-spec>/<prototype>/`),
+   in one commit on the integrated HEAD; remove `docs/prototypes/<milestone-or-spec>/` too
+   only when that leaves it empty, since other specs of the milestone may keep theirs there. Rewrite
    each `## Prototypes` line on the spec to a permanent link at `<SHA>`, the last commit that
    still has the prototypes: GitLab
    `<repo URL>/-/tree/<SHA>/docs/prototypes/<milestone-or-spec>/<prototype>/`, GitHub
    `<repo URL>/tree/<SHA>/docs/prototypes/<milestone-or-spec>/<prototype>/`. A spec kept as a
    file in the repository gets the rewrite inside the deletion commit, so it goes out in the one
    push.
-   **Complete when** the folder is gone in one commit and no `## Prototypes` line points at it,
-   or the user declined.
-3. **Push** (below), wait for its pipeline, and write the merge request's URL into
+   **Complete when** the listed folders are gone in one commit and no `## Prototypes` line
+   points at them, or the user declined.
+4. **Push** (below), wait for its pipeline, and write the merge request's URL into
    `run.mergeRequest`. A direct push (route b) lands the work itself, so ask the user to approve
    it before pushing.
    **Complete when** the pipeline of the push finished and its result is posted.
-4. **Merge** (route a). Once the pipeline passed, ask the user to approve the merge. On their
+5. **Merge** (route a). Once the pipeline passed, ask the user to approve the merge. On their
    explicit word, merge the merge request with the tool the tracker instructions name (`glab mr
    merge`, `gh pr merge`). The merge waits for that word.
    **Complete when** the merge request is merged, or the user's answer is recorded.
-5. **Clean up** (below).
+6. **Clean up** (below).
 
 ### Push
 

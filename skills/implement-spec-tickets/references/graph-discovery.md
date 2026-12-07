@@ -60,7 +60,8 @@ Also return:
   user gets asked for the wrong credentials.
 
 - The **prototype rows**. A spec **has prototypes** when it has a `## Prototypes` section,
-  names a `docs/prototypes/` path, or links a prototype ticket; any other spec has none, and
+  names a `docs/prototypes/` path, or links a prototype ticket. A spec whose `## Prototypes`
+  section says `None.` has none, as does any other spec; such a spec
   returns `prototype rows: none` and `prototype gaps: none`. Match each row of its
   `## Prototype coverage` table to the included tickets that build it, using the row's Ticket
   column when it is filled and the ticket bodies otherwise. A row built by several tickets goes
