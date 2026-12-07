@@ -46,6 +46,16 @@ integration worktree belong to the integrator.
   Monitor tool; repeat the wait when it times out), and read `tail -40 "$TMP/t<ID>.log"`. End a
   turn only after every background command you started has finished; each one still running
   sends the orchestrator a notification.
+- **Prototype first.** When the ticket's `## Prototype` section names a prototype, read it before
+  writing code. The prototype is the reference; the ticket text is its summary. Prove each
+  coverage row by its match:
+  - `behaviour`: a test, or steps that show it in the app.
+  - `look`: a screenshot pair, prototype beside build, in the temp folder. Match the elements,
+    colours and placement; match pixels only when the row says `exact`.
+  - `architecture`: name the modules and calls in the diff that carry it.
+
+  When the build cannot match a row, report the difference as an open decision. The ticket text
+  does not settle it.
 - **Secrets stay with the user.** Work only with credentials already in the process environment.
   When a step needs one that is missing, stop and report it as a blocker.
 - **Commit** with the ticket number in the message.
@@ -62,6 +72,7 @@ tests: <exact command> - <passed>/<failed>
 review: done | skipped (<reason>)
 criteria:
   - <criterion>: met | not met | blocked | deferred proof (<run that proves it>) - <one line of evidence>
+prototype: none | <row>: matches | differs (<how>) - <evidence: test, screenshot pair paths, diff>
 corrections: <facts in the ticket or spec that turned out wrong>
 follow-ups: <docs or glossary text the change made stale, or that the spec asks for after the build>
 blockers: <none | what and why>

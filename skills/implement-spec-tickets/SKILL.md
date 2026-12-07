@@ -72,7 +72,8 @@ Launch one graph-discovery subagent and wait for its result before step 3. The o
 reads no ticket and researches no package feed or host itself; graph discovery covers both. Give it the spec reference, the repository root,
 the tracker instructions, and the path of `references/graph-discovery.md` as its brief. It
 returns the dependency map, the waves, a node table, the paths of the ticket files it wrote, and
-the **corrections**: facts in tickets that contradict the spec.
+the **corrections**: facts in tickets that contradict the spec, and any **prototype gaps**: places
+where the spec or a ticket does not say which prototype the build must match, or how closely.
 
 Validate the returned graph yourself before execution:
 
@@ -89,6 +90,10 @@ Then check the spec's preconditions (a "Waits for" line, a required credential, 
 against the corrections and against this machine, before the first dispatch. A precondition the
 user must meet goes to them as a **human step** (see `references/human-steps.md`). Frontier
 tickets that do not need it start meanwhile.
+
+A prototype gap stops the run before the first dispatch: post it as a human step and start no
+ticket. Every ticket may depend on the answer, and a run that should go unattended needs it
+settled first.
 
 When a correction makes an acceptance criterion impossible (for example, the field it checks was
 removed from the package), pick a substitute criterion, post it on the spec at once as an open
@@ -146,7 +151,7 @@ For every frontier:
    ticket to each agent.
 4. Give each agent its worktree, branch, the ticket file graph discovery wrote, acceptance
    criteria, parent spec, blocker list, what its merged blockers delivered, the corrections that touch its work, the
-   tracker and repository instructions, and the path of `references/worker-brief.md` as its
+   ticket's `## Prototype` section, the tracker and repository instructions, and the path of `references/worker-brief.md` as its
    brief. Put the corrections under their own heading in the prompt.
 5. A worker's job ends at `ready-to-integrate`, with a commit containing the ticket number and a
    hand-back in the brief's format.
@@ -213,7 +218,8 @@ worker.
 
 - A task-notification that only says an agent has not reported yet is not news: end the turn
   with one line, `waiting on <agent>`. A turn that dispatches, merges or closes is news: it ends with one status line.
-- At the end of Completion, post the open decisions, corrections and follow-ups as a note on the
+- At the end of Completion, post the open decisions (each prototype difference a worker
+  reported is one), corrections and follow-ups as a note on the
   spec ticket. After Publish, add the publish state to that note (for ticket files in the
   repository: write the chosen route into the note before the push, so it goes out in that
   push), then tell the user in one
