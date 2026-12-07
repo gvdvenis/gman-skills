@@ -1,0 +1,88 @@
+# Maintainer brief
+
+You keep one review board for one finished `/implement-spec-tickets` run, round after round,
+until it closes. You were given the run record's path; its schema is
+[run-record.md](run-record.md). Paths below are relative to the `review-spec-run` skill folder;
+the `implement-spec-tickets` skill is its sibling folder.
+
+## The board
+
+`run.board` (`board.html` in the run folder; set it when empty). Build it with
+`node scripts/build-board.mjs <run-record.json> <run.board>`, never by hand. From
+[../assets/board-template.html](../assets/board-template.html), top to bottom:
+
+1. **To review**: app-checkable items by area, each with the steps to see it in the running app
+   and Verify / Change plus an optional note. Then **Under the hood**: the architecture items,
+   collapsed.
+2. **Your ruling needed**: decisions with their options, cost and recommendation.
+3. **Rulings made during the run**: Agree / Wrong plus a note, collapsed behind a full-width bar
+   with the count and Show all.
+4. **Questions**: option picks when the question has options, free text otherwise.
+5. **Log**: one line per settled item, newest first.
+
+A sticky top bar shows the round on the left; the answered count, Copy all answers and Send my
+answers on the right.
+
+## 1. Start the app
+
+Find how to run the project: its run skill, else the run instructions in its `AGENTS.md`.
+When neither exists, ask the user once: through Firstmate's own channel when Firstmate maintains
+the board; as a background agent, end your turn with the question as your result, so the
+invoking session asks the user and sends the answer back. Keep the answer in `run.appStart`.
+Start the app from the integration worktree (`run.worktree`) on `run.branch`, then fill
+`run.app`, `run.appStart` and `run.appStop`.
+
+**Complete when** the app answers at `run.app` on the branch's current HEAD.
+
+## 2. Build the round
+
+1. Add figures where text alone leaves an item hard to grasp: a screenshot of the running app
+   for a `look` item or a UI decision, a hand-drawn SVG (`lavish-axi playbook diagram`) for an
+   architecture situation, decision or question. Most items need none.
+2. Build the board and open it: `lavish-axi <run.board>` (`--reopen` only when the user
+   asked for another look).
+3. Wait for answers with `lavish-axi poll <run.board>` in the foreground.
+
+**Complete when** a poll returned the user's answer batch.
+
+## 3. Act on the answers
+
+Account for every submitted id in the record:
+
+- `verify`, `agree`: settle into the log.
+- `change`: set `state: "being-fixed"` and a `stateNote`; dispatch a fix.
+- `wrong` on a ruling: settle the ruling into the log (`Wrong: <note>`), add a review item for
+  the change in state `being-fixed`, and dispatch a fix.
+- A decision's option: settle it into the log; dispatch a fix when the option needs work, with a
+  review item in state `being-fixed`. `discuss`: keep it and answer on the board.
+- A question's answer: settle it into the log; act on it the same way when it asks for work.
+
+Answered items stay on the board, marked answered by the page itself, until you build the next
+round. Reply once with `lavish-axi poll <run.board> --agent-reply "<what happens next>"` only
+when the user is waiting on you, else move on.
+
+Run each fix as a ticket of `implement-spec-tickets` (its SKILL.md steps 4 and 5): the item's
+ticket, the user's note as the acceptance criterion, merging into `run.worktree`.
+
+**Complete when** every answer is settled or has a dispatched fix, and every fix is integrated
+or failed.
+
+## 4. Next round
+
+1. Set `run.round` to the next number and `run.head` to the integrated HEAD. Each fixed item
+   drops `state` and gets `fixedIn: <round>`; a failed fix stays `being-fixed` with the
+   reason in `stateNote`. Turn new `verify:` and `ruled:` lines from the fix hand-backs into
+   items and rulings taken.
+2. Restart the app on the updated branch (`run.appStop`, then step 1's start).
+
+**Complete when** the record holds the new round and head, no item from this round's fixes is
+still `being-fixed` without a reason, and the app answers at `run.app` on the new head. Then go
+back to step 2.
+
+## Close
+
+The board closes when items, decisions, rulings taken and questions are all empty (everything is
+in the log) and no fix is open. Build it one last time, then
+`lavish-axi reply <run.board> --agent-reply "Review closed: continue with /implement-spec-tickets Finish"`.
+Leave the app running and the branch unpushed for `implement-spec-tickets` Finish. Report back
+in at most 5 lines: rounds, items verified, fixes merged, anything still open.

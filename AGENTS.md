@@ -10,6 +10,8 @@ manifests and `npx skills` read it:
 - `skills/self-improve/` - self-improvement report skill (loaded by blazor-architect, not user-invocable).
 - `skills/setup-gman-skills/` - first-time dependency + binary bootstrap skill (user-invocable).
 - `skills/implement-spec-tickets/` - implements every ticket of one spec with parallel worktree agents (user-invocable).
+- `skills/review-spec-run/` - review board for a finished implement-spec-tickets run, kept across rounds by a separate maintainer (user-invocable). Board generator: `scripts/build-board.mjs`.
+- `skills/prototype-to-spec/` - turns approved prototypes into a spec with a prototype coverage table (user-invocable).
 - `skills/vsreview/` - Firstmate helper: opens a finished crewmate task in VS Code (user-invocable). Test: `tests/vsreview/run-vsreview-test.sh`.
 - `skills/use-plain-language/` - plain-language rules, loaded at every session start by the plugin hook (not invocable).
 - `src/report-server/` - C# report-server source, built and published to GitHub Releases.

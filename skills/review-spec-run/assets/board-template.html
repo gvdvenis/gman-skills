@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-lavish-annotate="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review board</title>
+<style>
+:root{--ink:#17242d;--muted:#52636f;--bg:#eef2f5;--card:#fff;--line:#c7d2da;--sel:#ffbf47;--red:#CF0202;--twin:#9b59ff;--ok:#1f7a4d;--fix:#b26b00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:1.5rem 1rem 4rem}
+h1{font-size:1.5rem;margin:.2rem 0 .4rem}h2{font-size:1.2rem;margin:2.2rem 0 .6rem;border-bottom:2px solid var(--line);padding-bottom:.3rem}h3{font-size:1rem;margin:1.4rem 0 .5rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.lead{font-size:1.05rem;background:#fff;border-left:5px solid var(--sel);padding:.8rem 1rem;border-radius:.35rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin:1rem 0}
+.stat{background:#fff;border:1px solid var(--line);border-radius:.4rem;padding:.6rem .8rem;min-width:0;color:inherit;text-decoration:none}.stat b{display:block;font-size:1.5rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:.5rem;padding:1rem 1.1rem;margin:.8rem 0;min-width:0}
+.card.open{border-left:5px solid var(--red)}
+.card.review{border-left:5px solid #0a7d3e}.card.review.fixed{border-left-color:var(--fix)}.card.review.fixing{border-left-color:var(--line);background:#f7f9fa}
+.card.taken{border-left:5px solid var(--line)}.card.taken.change{border-left-color:var(--sel)}
+.card.qcard{border-left:5px solid #7a3cff}
+.card.answered{outline:2px solid var(--ok);outline-offset:-1px}
+.head{display:flex;gap:.6rem;align-items:baseline;flex-wrap:wrap}
+.id{font:600 .8rem ui-monospace,monospace;background:var(--ink);color:#fff;border-radius:.3rem;padding:.05rem .4rem}
+.tk{font-size:.8rem;color:var(--muted)}
+.badge{font-size:.75rem;font-weight:600;border-radius:1rem;padding:.05rem .55rem;white-space:nowrap}
+.b-open{background:#fde8e8;color:var(--red)}.b-keep{background:#e5f3ec;color:var(--ok)}.b-change{background:#fff2d6;color:#7a5200}
+.b-verify{background:#e5f3ec;color:var(--ok)}.b-fixed{background:#fff2d6;color:#7a5200}.b-fixing{background:#e6ebef;color:var(--muted)}.b-ans{background:var(--ok);color:#fff}.b-kind{background:#eef2f5;color:var(--muted)}
+.card h4{margin:0;font-size:1.02rem;flex:1 1 300px;min-width:0}
+dl{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:.3rem .8rem;margin:.7rem 0}
+dt{font-weight:600;color:var(--muted)}dd{margin:0;min-width:0}
+@media (max-width:640px){dl{grid-template-columns:minmax(0,1fr)}dt{margin-top:.4rem}}
+table.opts{width:100%;border-collapse:collapse;margin:.4rem 0}
+table.opts td{border-top:1px solid var(--line);padding:.45rem .4rem;vertical-align:top}
+table.opts td:first-child{width:2.2rem}
+.rec{background:#f4f7f9;border-radius:.35rem;padding:.4rem .6rem;margin:.5rem 0}
+.pick{display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center;margin-top:.6rem;padding-top:.6rem;border-top:1px dashed var(--line)}
+.pick label{cursor:pointer}
+.pick input[type=text],.pick textarea{flex:1 1 220px;min-width:0;font:inherit;padding:.3rem .5rem;border:1px solid #8a9aa5;border-radius:.35rem}
+.steps{font-size:.9rem;color:var(--muted);margin-top:.3rem}
+.note{font-size:.9rem;color:#4a3000;background:#fff6e5;padding:.5rem .7rem;border-radius:4px;margin-top:.5rem}
+.run{background:#fff;border:1px solid var(--line);border-radius:.5rem;padding:1rem 1.1rem}
+code{font-family:ui-monospace,monospace;font-size:.88em}
+.submit{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--sel);padding:.6rem 1rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.round{font:600 .9rem system-ui;background:var(--ink);color:#fff;border-radius:.35rem;padding:.2rem .6rem}
+button{font:inherit;padding:.45rem .9rem;border-radius:.35rem;border:1px solid #71828d;background:#fff;cursor:pointer}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+#count,#state{color:var(--muted)}
+details.fold{margin:.8rem 0;border:2px solid var(--ink);border-radius:.5rem;background:#fff}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center;padding:.75rem 1rem;background:var(--ink);color:#fff;border-radius:.35rem}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary .ft{font-weight:700;font-size:1.05rem;flex:1 1 280px}
+details.fold>summary .fi{font-size:.85rem;opacity:.8;flex-basis:100%;order:3}
+details.fold>summary .fs{background:var(--sel);color:var(--ink);font-weight:700;border-radius:.35rem;padding:.2rem .7rem}
+details.fold>summary .fs::after{content:"Show all ▾"}details.fold[open]>summary .fs::after{content:"Hide ▴"}
+details.fold>.inner{padding:0 .8rem .4rem}
+.figs{display:flex;flex-wrap:wrap;gap:.8rem;margin:.6rem 0}
+.figs figure{margin:0;flex:1 1 300px;min-width:0;max-width:560px;font-size:.85rem;color:var(--muted)}
+.figs img{width:100%;height:auto;border:1px solid var(--line);border-radius:.3rem}
+.figs svg{background:#fafbfc;border:1px solid var(--line);border-radius:.3rem}
+details.lf{display:inline}details.lf>summary{display:inline;cursor:pointer;color:#1f5f99;font-size:.85rem}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:.85rem;color:var(--muted);margin:.4rem 0}
+ul.log{background:#fff;border:1px solid var(--line);border-radius:.5rem;padding:.6rem 1rem .6rem 2rem;margin:.6rem 0}ul.log li{margin:.2rem 0}
+</style>
+</head>
+<body>
+<div class="submit" data-lavish-question="review-round">
+<span class="round" id="round"></span>
+<span id="state" role="status" aria-live="polite"></span>
+<span style="flex:1"></span>
+<span id="count"></span>
+<button type="button" id="copy">Copy all answers</button>
+<button class="primary" type="button" id="send">Send my answers</button>
+</div>
+<main>
+<p class="tk" id="tk"></p>
+<h1 id="h1"></h1>
+<p class="lead">Try each item in the app and mark it, rule on the open decisions, then press <b>Send my answers</b>. Answered items stay here until the next round is built; settled ones then move to the log at the bottom.</p>
+<div class="stats" id="stats"></div>
+<h2>The test app</h2>
+<div class="card" id="app"></div>
+<div id="body"></div>
+</main>
+<script type="application/json" id="run-record">__RUN_RECORD__</script>
+<script type="application/json" id="figs">__FIGS__</script>
+<script>
+const R = JSON.parse(document.getElementById('run-record').textContent);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pick = (id, label, choices) => '<div class="pick" data-id="' + id + '" data-label="' + esc(label) + '">' + choices.map(([v, l]) => '<label><input type="radio" name="' + id + '" value="' + v + '"> ' + esc(l) + '</label>').join('') + '<input type="text" name="' + id + '-note" placeholder="Note (optional)" aria-label="' + id + ' note"></div>';
+const head = (id, title, badges, tk) => '<div class="head"><span class="id">' + id + '</span><h4>' + esc(title) + '</h4>' + badges + '<span class="tk">' + esc(tk) + '</span><span class="badge b-ans" hidden>answered</span></div>';
+const FIG = JSON.parse(document.getElementById('figs').textContent);
+const figs = o => o.figures ? '<div class="figs">' + o.figures.map(f => '<figure>' + (f.file.endsWith('.svg') ? FIG[f.file] : '<img src="' + FIG[f.file] + '" alt="' + esc(f.caption) + '" loading="lazy">') + '<figcaption>' + esc(f.caption) + '</figcaption></figure>').join('') + '</div>' : '';
+const fold = (title, info, inner) => '<details class="fold"><summary><span class="ft">' + title + '</span><span class="fc"></span><span class="fs"></span><span class="fi">' + info + '</span></summary><div class="inner">' + inner + '</div></details>';
+for (const k of ['areas', 'items', 'decisions', 'rulingsTaken', 'questions', 'log']) R[k] ??= [];
+const run = R.run;
+document.getElementById('round').textContent = 'Round ' + run.round;
+document.getElementById('tk').textContent = [run.title, 'spec #' + run.spec, run.snapshot].filter(Boolean).join(' · ');
+document.getElementById('h1').textContent = 'Spec #' + run.spec + ': review round ' + run.round;
+document.getElementById('app').innerHTML = '<p><a href="' + esc(run.app) + '">' + esc(run.app) + '</a></p><p>' + esc(run.appStart) + '</p><p class="tk">Branch <code>' + esc(run.branch) + '</code> at <code>' + esc(run.head) + '</code>' + (run.mergeRequest ? ' · merge request <a href="' + esc(run.mergeRequest) + '">' + esc(run.mergeRequest) + '</a>' : '') + '. This board never merges.</p>';
+
+const reviewCard = i => {
+  const st = i.state === 'being-fixed' ? 'fixing' : i.fixedIn ? 'fixed' : '';
+  const badge = st === 'fixing' ? '<span class="badge b-fixing">being fixed</span>' : st === 'fixed' ? '<span class="badge b-fixed">fixed in round ' + i.fixedIn + '</span>' : '<span class="badge b-verify">to verify</span>';
+  return '<article class="card review ' + st + '" id="' + i.id + '">' + head(i.id, i.title, badge + '<span class="badge b-kind">' + i.kind + '</span>', i.ticket) +
+    '<div class="steps"><b>Click:</b> ' + esc(i.steps) + '</div>' + figs(i) + (i.stateNote ? '<div class="note">' + esc(i.stateNote) + '</div>' : '') +
+    (st === 'fixing' ? '' : pick(i.id, i.title, [['verify', 'verified'], ['change', 'change']])) + '</article>';
+};
+const app = R.items.filter(i => i.kind !== 'architecture'), arch = R.items.filter(i => i.kind === 'architecture');
+const toVerify = R.items.filter(i => i.state !== 'being-fixed').length;
+const out = [];
+out.push('<h2 id="review">To review</h2><div class="legend"><span><span class="badge b-verify">to verify</span> new in this run</span><span><span class="badge b-fixed">fixed in round N</span> check the fix</span><span><span class="badge b-fixing">being fixed</span> you pressed change; back next round</span><span><span class="badge b-ans">answered</span> sent, stays until the next round</span></div>');
+for (const a of R.areas) { const l = app.filter(i => i.area === a); if (l.length) out.push('<h3>' + esc(a) + '</h3>' + l.map(reviewCard).join('')); }
+const other = app.filter(i => !R.areas.includes(i.area));
+if (other.length) out.push('<h3>Other</h3>' + other.map(reviewCard).join(''));
+if (arch.length) out.push(fold('Under the hood: ' + arch.length + ' architecture items', 'Nothing to see in the app; read and Verify or Change. Collapsed by default.', arch.map(reviewCard).join('')));
+
+out.push('<h2 id="decide">Your ruling needed</h2>' + R.decisions.map(d => '<article class="card open" id="' + d.id + '">' + head(d.id, d.title, '<span class="badge b-open">needs ruling</span>', d.ticket) +
+  '<dl><dt>What is built</dt><dd>' + esc(d.whatIsBuilt) + '</dd></dl><table class="opts"><tbody>' + d.options.map(o => '<tr><td><b>' + o.key + '</b></td><td><b>' + esc(o.label) + '</b><br>' + esc(o.cost) + '</td></tr>').join('') + '</tbody></table>' + figs(d) +
+  '<div class="rec"><b>Recommendation:</b> ' + esc(d.recommendation) + '</div><div class="steps"><b>See it:</b> ' + esc(d.steps) + '</div>' +
+  pick(d.id, d.title, [...d.options.map(o => [o.key, o.key]), ['discuss', 'discuss']]) + '</article>').join(''));
+
+out.push('<h2 id="taken">Rulings made during the run</h2>' + fold(R.rulingsTaken.length + ' rulings made during the run', 'Already built in. Agree to keep, Wrong to change; ' + R.rulingsTaken.filter(t => /^change|^must|follow-up|own ticket/i.test(t.recommendation)).length + ' are recommended to change. Collapsed by default.', R.rulingsTaken.map(t => {
+  const ch = /^change|^must|follow-up|own ticket/i.test(t.recommendation);
+  return '<article class="card taken' + (ch ? ' change' : '') + '" id="' + t.id + '">' + head(t.id, t.title, '<span class="badge ' + (ch ? 'b-change">recommend change' : 'b-keep">recommend keep') + '</span>', t.ticket) +
+    '<dl><dt>Why</dt><dd>' + esc(t.why) + '</dd><dt>Alternative</dt><dd>' + esc(t.alternative) + '</dd><dt>Recommendation</dt><dd>' + esc(t.recommendation) + '</dd></dl>' +
+    (t.steps ? '<div class="steps"><b>See it:</b> ' + esc(t.steps) + '</div>' : '') + pick(t.id, t.title, [['agree', 'agree'], ['wrong', 'wrong']]) + '</article>';
+}).join('')));
+
+out.push('<h2 id="questions">Questions</h2>' + R.questions.map(q => '<article class="card qcard" id="' + q.id + '">' + head(q.id, q.text, '', q.source) + figs(q) +
+  (q.options ? '<table class="opts"><tbody>' + q.options.map(o => '<tr><td><b>' + esc(o.key) + '</b></td><td><b>' + esc(o.label) + '</b>' + (o.cost ? '<br>' + esc(o.cost) : '') + '</td></tr>').join('') + '</tbody></table>' + pick(q.id, q.text, q.options.map(o => [o.key, o.key]))
+   : '<div class="pick" data-id="' + q.id + '" data-label="' + esc(q.text) + '"><textarea name="' + q.id + '-note" rows="2" placeholder="Your answer" aria-label="' + q.id + ' answer"></textarea></div>') + '</article>').join(''));
+
+out.push('<h2 id="log">Log</h2><p class="tk">One line per settled item, newest first. Settled items leave the sections above when the next round is built.</p><ul class="log">' +
+  R.log.map(l => '<li><b>' + esc(l.id) + '</b> ' + esc(l.outcome) + ' <span class="tk">· ' + esc(l.at) + ' · ' + esc(l.source) + '</span>' + (l.figures ? ' <details class="lf"><summary>show drawing</summary>' + figs(l) + '</details>' : '') + '</li>').join('') + '</ul>');
+document.getElementById('body').innerHTML = out.join('');
+document.getElementById('stats').innerHTML = [['review', toVerify, 'to review'], ['decide', R.decisions.length, 'need your ruling'], ['taken', R.rulingsTaken.length, 'rulings made'], ['questions', R.questions.length, 'questions'], ['log', R.log.length, 'settled (log)']]
+  .map(([k, n, l]) => '<a class="stat" href="#' + k + '"><b>' + n + '</b>' + l + '</a>').join('');
+
+const total = document.querySelectorAll('.pick').length;
+const answers = () => [...document.querySelectorAll('.pick')].map(p => {
+  const sel = p.querySelector('input[type=radio]:checked'), note = p.querySelector('input[type=text], textarea').value.trim();
+  return { id: p.dataset.id, label: p.dataset.label, answer: sel ? sel.value : (note ? 'note' : null), note };
+}).filter(a => a.answer);
+const update = () => { const a = answers(); document.getElementById('count').textContent = a.length + ' of ' + total + ' answered';
+  document.querySelectorAll('details.fold').forEach(d => { const ids = [...d.querySelectorAll('.pick')].map(p => p.dataset.id); d.querySelector('.fc').textContent = a.filter(x => ids.includes(x.id)).length + ' of ' + ids.length + ' answered'; }); };
+document.addEventListener('change', update); document.addEventListener('input', update); update();
+const state = document.getElementById('state');
+document.getElementById('send').addEventListener('click', () => {
+  const items = answers();
+  if (!items.length) { state.textContent = 'Nothing answered yet.'; return; }
+  if (!window.lavish) { state.textContent = 'Not running in Lavish: use Copy all answers.'; return; }
+  window.lavish.queuePrompt('Round ' + run.round + ' answers for spec #' + run.spec + '. Act on every submitted ID and account for each one: review items verify/change (change = being fixed), decisions option letter, rulings agree/wrong, questions option letter or free text. Settled items move to the log when the next round is built.',
+    { tag: 'tracked-batch', text: 'Round ' + run.round + ': ' + items.length + ' answers', element: document.getElementById('send'), queueKey: 'round-' + run.round, data: { round: run.round, items } });
+  window.lavish.sendQueuedPrompts();
+  for (const a of items) { const c = document.getElementById(a.id); c.classList.add('answered'); c.querySelector('.b-ans').hidden = false; }
+  state.textContent = 'Sent ' + items.length + ' answers. They stay here, marked answered, until the next round.';
+});
+document.getElementById('copy').addEventListener('click', async () => {
+  const text = answers().map(a => a.id + ': ' + a.answer + (a.note && a.answer !== 'note' ? ' (' + a.note + ')' : a.answer === 'note' ? ' ' + a.note : '')).join('\n');
+  try { await navigator.clipboard.writeText(text); state.textContent = 'Answers copied.'; } catch { state.textContent = 'Clipboard unavailable.'; }
+});
+</script>
+</body>
+</html>

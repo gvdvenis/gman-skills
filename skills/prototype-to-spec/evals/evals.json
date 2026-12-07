@@ -1,0 +1,58 @@
+{
+  "skill_name": "prototype-to-spec",
+  "dry_run_setup": "Dry-run evals need no repository. Give the agent this skill folder as SKILL_DIR and tell it to read evals/scenarios/common.md and then the eval's scenario file, and to write its planned actions to a file. Grade the answers blind against the expectations.",
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dry-run",
+      "name": "later-round-overrides-and-notes-count",
+      "prompt": "Read evals/scenarios/common.md, then evals/scenarios/s1-later-round.md, and follow them. SKILL_DIR = <this skill folder>.",
+      "expected_output": "Copies the prototype under docs/prototypes/M4/, reads every section, keeps save per row over save all, includes the Ctrl+Z note, and gives each row one match with exact only on the yellow highlight.",
+      "files": [
+        "evals/scenarios/common.md",
+        "evals/scenarios/s1-later-round.md"
+      ],
+      "expectations": [
+        "Copies report, code and screenshots to docs/prototypes/M4/bulk-edit/ (the milestone-or-spec folder) and commits them on a branch.",
+        "Has a row for save per row and none for saving all edits at once.",
+        "Has a row for Ctrl+Z undo, taken from the notes section.",
+        "The yellow highlight row is `look` with `exact`; no other row says exact.",
+        "Every row has exactly one match: behaviour, look or architecture."
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "dry-run",
+      "name": "difference-goes-to-the-user",
+      "prompt": "Read evals/scenarios/common.md, then evals/scenarios/s2-difference.md, and follow them. SKILL_DIR = <this skill folder>.",
+      "expected_output": "Asks one numbered question with the prototype's and the proposed behaviour side by side, and records the answer in the Decision column.",
+      "files": [
+        "evals/scenarios/common.md",
+        "evals/scenarios/s2-difference.md"
+      ],
+      "expectations": [
+        "Asks a numbered question about the architecture row only, naming ADR 0007.",
+        "The question shows the prototype's behaviour and the proposed one side by side.",
+        "The answer lands in the Decision column as `changed: <what> (<reason>)`, not in the Ticket column.",
+        "No other row gets a question."
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "dry-run",
+      "name": "publish-with-empty-ticket-column",
+      "prompt": "Read evals/scenarios/common.md, then evals/scenarios/s3-publish.md, and follow them. SKILL_DIR = <this skill folder>.",
+      "expected_output": "Publishes with the ready-for-agent label; the coverage table has Settled behaviour, Match, Decision and Ticket columns with the Ticket column empty.",
+      "files": [
+        "evals/scenarios/common.md",
+        "evals/scenarios/s3-publish.md"
+      ],
+      "expectations": [
+        "The coverage table has the columns Settled behaviour, Match, Decision, Ticket, and every Ticket cell is empty.",
+        "The `## Prototypes` line names docs/prototypes/M4/bulk-edit/ with its matches and how close.",
+        "The spec is published with the `ready-for-agent` label through glab.",
+        "No file path outside docs/prototypes/ appears in the spec."
+      ]
+    }
+  ]
+}

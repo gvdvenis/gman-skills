@@ -59,19 +59,21 @@ Also return:
   names one host for a package feed, a closed blocker ticket moved it to another host, and the
   user gets asked for the wrong credentials.
 
-- The **prototype gaps**, from the spec's `## Prototypes` and `## Prototype coverage` sections and
-  each ticket's `## Prototype` section. A spec whose `## Prototypes` says `None.` has no gaps. A
-  gap is one of:
-  - the spec mentions a prototype (the word, a prototype path or a prototype ticket) and has no
-    `## Prototypes` section;
-  - a listed prototype path does not exist in the repository, or its line names no match
-    (`behaviour`, `look`, `architecture`);
-  - prototypes are listed and there is no `## Prototype coverage` table, or a row names a ticket
-    outside the graph;
-  - prototypes are listed and an included ticket has no `## Prototype` section, or that section
-    omits or contradicts a prototype assigned to the ticket by the coverage table.
+- The **prototype rows**. A spec **has prototypes** when it has a `## Prototypes` section,
+  names a `docs/prototypes/` path, or links a prototype ticket; any other spec has none, and
+  returns `prototype rows: none` and `prototype gaps: none`. Match each row of its
+  `## Prototype coverage` table to the included tickets that build it, using the row's Ticket
+  column when it is filled and the ticket bodies otherwise. A row built by several tickets goes
+  to each. Return the rows per ticket, each with the prototype path, match and Decision. Rows
+  whose Decision is `left out` need no ticket.
+- The **prototype gaps** of a spec that has prototypes. A gap is one of:
+  - no `## Prototypes` section, or no `## Prototype coverage` table;
+  - a listed prototype path does not exist in the repository;
+  - a `## Prototypes` line or a row names no match (the match kinds are defined in the
+    `prototype-to-spec` skill, SKILL.md step 2);
+  - a row, other than `left out`, matches no included ticket.
 
-  Return each gap with the spec or ticket line it comes from, or `prototype gaps: none`.
+  Return each gap with the spec line it comes from, or `prototype gaps: none`.
 
 ## Validate before returning
 

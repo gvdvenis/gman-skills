@@ -46,23 +46,18 @@ integration worktree belong to the integrator.
   Monitor tool; repeat the wait when it times out), and read `tail -40 "$TMP/t<ID>.log"`. End a
   turn only after every background command you started has finished; each one still running
   sends the orchestrator a notification.
-- **Prototype first.** When the ticket's `## Prototype` section names a prototype, read it before
-  writing code. The prototype is the reference; the ticket text is its summary. Prove each
-  coverage row by its match:
-  - `behaviour`: a test, or steps that show it in the app.
-  - `look`: a screenshot pair, prototype beside build, in the temp folder. Match the elements,
-    colours and placement; match pixels only when the row says `exact`.
-  - `architecture`: name the modules and calls in the diff that carry it.
-
-  When the build cannot match a row, report the difference as an open decision. The ticket text
-  does not settle it.
+- **Prototype first.** When the orchestrator gave you prototype rows, read the prototype under
+  `docs/prototypes/` before writing code. The prototype is the reference; the ticket text is its
+  summary. Prove each row by its match, as the `prototype-to-spec` skill defines it (its
+  SKILL.md, step 2; a sibling of this skill's folder); keep screenshot pairs in the temp folder.
+  When the build cannot match a row, report the difference as an open decision.
 - **Secrets stay with the user.** Work only with credentials already in the process environment.
   When a step needs one that is missing, stop and report it as a blocker.
 - **Commit** with the ticket number in the message.
 
 ## Hand-back
 
-At most 30 lines:
+At most 30 lines, plus the `verify:` and `ruled:` lines:
 
 ```text
 state: ready-to-integrate | blocked | failed
@@ -72,11 +67,19 @@ tests: <exact command> - <passed>/<failed>
 review: done | skipped (<reason>)
 criteria:
   - <criterion>: met | not met | blocked | deferred proof (<run that proves it>) - <one line of evidence>
+verify: none | <kind> | <area> | <template and clicks> | <expected result>
 prototype: none | <row>: matches | differs (<how>) - <evidence: test, screenshot pair paths, diff>
+ruled: none | <what you decided> | <options considered> | <why>
 corrections: <facts in the ticket or spec that turned out wrong>
 follow-ups: <docs or glossary text the change made stale, or that the spec asks for after the build>
 blockers: <none | what and why>
 ```
+
+Write one `verify:` line per behaviour the user can see in the running app; `kind` is
+`behaviour` or `look`, `area` a short feature word (`drag`, `popup`). Write `verify: none` when
+nothing is visible. Write one `ruled:` line per decision you took yourself where the ticket and
+spec left a choice open; `ruled: none` when there was none. The review board is built from these
+lines.
 
 A **deferred proof** is a criterion only a later run can prove, such as the full suite or a CI
 pipeline.
