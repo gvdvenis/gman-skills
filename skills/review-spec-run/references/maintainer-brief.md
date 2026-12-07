@@ -83,12 +83,29 @@ or failed.
 
 **Complete when** the record holds the new round and head, no item from this round's fixes is
 still `being-fixed` without a reason, and the app answers at `run.app` on the new head. Then go
-back to step 2.
+to step 5 when items, decisions, rulings taken and questions are all empty (everything is in the
+log) and no fix is open; otherwise back to step 2.
+
+## 5. Final check
+
+Fix rounds run affected tests only; this is the review's one full-suite run. Run Completion's
+full suite of `implement-spec-tickets` once on the integrated HEAD, in the same variant, under
+Completion's measure rules (failing tests rerun twice, a flaky one becomes a follow-up, a
+repeating failure bisected over the review's merges).
+
+- **Failures**: each becomes a To review item, fixed by a follow-up ticket as in step 3. Build
+  the next round (step 4, then step 2); once the board is empty again, run this step again.
+- **Green**: set `run.suiteHead` to the integrated HEAD and post the result on the spec. Add a
+  question with options (a) Finish, (b) another review round, build the board and poll.
+  On (b), settle the question into the log and keep the board open for the user's new finds
+  (step 2). On (a), settle it and close.
+
+**Complete when** the suite passed on the integrated HEAD, `run.suiteHead` equals it, and the
+user answered (a) or (b).
 
 ## Close
 
-The board closes when items, decisions, rulings taken and questions are all empty (everything is
-in the log) and no fix is open. Build it one last time, then
+On (a), build the board one last time, then
 `lavish-axi reply <run.board> --agent-reply "Review closed: continue with /implement-spec-tickets Finish"`.
 Leave the app running and the branch unpushed for `implement-spec-tickets` Finish. Report back
-in at most 5 lines: rounds, items verified, fixes merged, anything still open.
+in at most 5 lines: rounds, items verified, fixes merged, the final suite result.

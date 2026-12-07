@@ -25,7 +25,7 @@ Copy this checklist into the first status message and tick lines as they finish:
 - [ ] 5 Each finished ticket merged and closed, or its failure sent back
 - [ ] Completion: full suite passed on the final integrated HEAD
 - [ ] Run record written; review started or skipped
-- [ ] Finish: app and maintainer stopped, suite rechecked on the reviewed HEAD, prototypes cleaned up and linked, pushed, pipeline
+- [ ] Finish: app and maintainer stopped, suite's HEAD checked, prototypes cleaned up and linked, pushed, pipeline
       checked, merge approved and done, cleaned up
 
 After every merge in step 5, go back to step 3: recompute the frontier and dispatch it. Move to
@@ -306,10 +306,11 @@ order:
    stop; for `agent`, stop the background agent when it is still running.
    **Complete when** `run.app` no longer answers and no maintainer is running. Skip when no
    review ran.
-2. **Recheck the suite.** When the integrated HEAD differs from `run.suiteHead` (review fixes
-   merged after Completion), run Completion's full suite again, in the same variant, on the
-   integrated HEAD, handling a failure as Completion does. Post the new result on the spec,
-   tick the same boxes, and set `run.suiteHead`; the rest of the run record stays as it is.
+2. **Check the suite's HEAD.** The review board's final check runs the full suite once and sets
+   `run.suiteHead`; a skipped review leaves Completion's. When `run.suiteHead` equals the
+   integrated HEAD, go on. Only when they differ (something merged after the board closed),
+   run Completion's full suite again, same variant, under its measure rules, post the result
+   on the spec, and set `run.suiteHead`; the rest of the run record stays as it is.
    **Complete when** `run.suiteHead` equals the integrated HEAD and its suite passed.
 3. **Prototype cleanup.** When the spec has a `## Prototypes` section, ask the user, then
    delete the prototype folders its `## Prototypes` lines list (`docs/prototypes/<milestone-or-spec>/<prototype>/`),
