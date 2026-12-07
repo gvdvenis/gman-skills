@@ -68,7 +68,8 @@ Also return:
     (`behaviour`, `look`, `architecture`);
   - prototypes are listed and there is no `## Prototype coverage` table, or a row names a ticket
     outside the graph;
-  - prototypes are listed and an included ticket has no `## Prototype` section.
+  - prototypes are listed and an included ticket has no `## Prototype` section, or that section
+    omits or contradicts a prototype assigned to the ticket by the coverage table.
 
   Return each gap with the spec or ticket line it comes from, or `prototype gaps: none`.
 
