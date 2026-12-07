@@ -145,7 +145,7 @@ const update = () => { const a = answers(); document.getElementById('count').tex
   document.querySelectorAll('details.fold').forEach(d => { const ids = [...d.querySelectorAll('.pick')].map(p => p.dataset.id); d.querySelector('.fc').textContent = a.filter(x => ids.includes(x.id)).length + ' of ' + ids.length + ' answered'; }); };
 document.addEventListener('change', update); document.addEventListener('input', update); update();
 const state = document.getElementById('state');
-const send = document.getElementById('send'), sentKey = 'review-sent-' + run.spec + '-' + run.round;
+const send = document.getElementById('send'), sentKey = ['review-sent', run.repo, run.id, run.spec, run.round].join('|');
 // Send works once per round; the maintainer's rebuild for the next round enables it again.
 const markSent = () => { send.disabled = true; send.textContent = 'Sent, waiting for the next round'; };
 try { if (localStorage.getItem(sentKey)) markSent(); } catch {}

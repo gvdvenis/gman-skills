@@ -283,7 +283,7 @@ skill owns (its `references/run-record.md`):
 - `rulingsTaken`: one per `ruled:` line in the hand-backs, plus the substitute criteria and
   corrections the run acted on; each with why and the alternative.
 - `questions`: corrections and follow-ups that need the user's answer.
-- `run`: round 1, the parent branch, the integrated HEAD (also as `suiteHead`, the HEAD the full
+- `run`: a new `id`, round 1, the parent branch, the integrated HEAD (also as `suiteHead`, the HEAD the full
   suite passed on), the integration worktree, the
   repository root; `mergeRequest` only when one already exists.
 

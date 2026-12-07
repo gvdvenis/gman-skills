@@ -64,10 +64,11 @@ when the user is waiting on you, else move on.
 The spec's tickets are already closed and stay closed. Each fix gets a **follow-up ticket**:
 
 1. Create one ticket per fix with the tracker instructions: `Part of <spec>` (as its
-   `## Parent`), a link to the original ticket and the board item's id, and the user's note as
-   its acceptance criterion.
-2. Claim it, then run it as `implement-spec-tickets` runs a ticket (its SKILL.md steps 4 and 5),
-   merging into `run.worktree`. The integrator closes the follow-up ticket.
+   `## Parent`), a link to the original ticket and the board item's id. Its acceptance criterion is the
+   item's text plus the target the user chose (the decision option, the ruling's alternative,
+   the corrected behaviour); the user's note goes beside it as context.
+2. Run it as `implement-spec-tickets` runs a ticket (its SKILL.md steps 4 and 5, where step 4
+   claims it), merging into `run.worktree`. The integrator closes the follow-up ticket.
 3. Record the follow-up ticket on the board item's `ticket` field (`#<original> → #<follow-up>`).
 
 **Complete when** every answer is settled or has a dispatched fix, and every fix is integrated

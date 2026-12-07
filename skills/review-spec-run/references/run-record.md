@@ -7,7 +7,8 @@ truth; other skills point here.
 
 ```text
 schema   1
-run      spec, title, branch, head, suiteHead (HEAD the full suite passed on), round,
+run      id (stable per run: <SPEC-ID>-<Completion's UTC time, YYYYMMDDTHHMMSSZ>),
+         spec, title, branch, head, suiteHead (HEAD the full suite passed on), round,
          repo (repository root), worktree (integration worktree),
          mergeRequest (URL; empty until the work is pushed), board (path of board.html),
          maintainer ("firstmate" | "agent"),
