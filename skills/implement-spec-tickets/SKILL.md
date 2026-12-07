@@ -315,15 +315,16 @@ order:
 3. **Prototype cleanup.** When the spec has a `## Prototypes` section, ask the user, then
    delete the prototype folders its `## Prototypes` lines list (`docs/prototypes/<milestone-or-spec>/<prototype>/`),
    in one commit on the integrated HEAD; remove `docs/prototypes/<milestone-or-spec>/` too
-   only when that leaves it empty, since other specs of the milestone may keep theirs there. Rewrite
-   each `## Prototypes` line on the spec to a permanent link at `<SHA>`, the last commit that
+   only when that leaves it empty, since other specs of the milestone may keep theirs there. Keep a
+   prototype that another open spec still names, with its `## Prototypes` line. Rewrite
+   each other `## Prototypes` line on the spec to a permanent link at `<SHA>`, the last commit that
    still has the prototypes: GitLab
    `<repo URL>/-/tree/<SHA>/docs/prototypes/<milestone-or-spec>/<prototype>/`, GitHub
    `<repo URL>/tree/<SHA>/docs/prototypes/<milestone-or-spec>/<prototype>/`. A spec kept as a
    file in the repository gets the rewrite inside the deletion commit, so it goes out in the one
    push.
-   **Complete when** the listed folders are gone in one commit and no `## Prototypes` line
-   points at them, or the user declined.
+   **Complete when** every listed folder no other open spec names is gone in one commit and no
+   `## Prototypes` line points at a deleted folder, or the user declined.
 4. **Push** (below), wait for its pipeline, and write the merge request's URL into
    `run.mergeRequest`. A direct push (route b) lands the work itself, so ask the user to approve
    it before pushing.
