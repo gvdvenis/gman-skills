@@ -24,7 +24,9 @@ Copy this checklist into the first status message and tick lines as they finish:
 - [ ] 4 Frontier claimed and dispatched
 - [ ] 5 Each finished ticket merged and closed, or its failure sent back
 - [ ] Completion: full suite passed on the final integrated HEAD
-- [ ] Publish
+- [ ] Run record written; review started or skipped
+- [ ] Finish: app and maintainer stopped, prototypes cleaned up and linked, pushed, pipeline
+      checked, merge approved and done, cleaned up
 
 After every merge in step 5, go back to step 3: recompute the frontier and dispatch it. Move to
 Completion only when no ticket is pending, implementing or integrating.
@@ -72,8 +74,10 @@ Launch one graph-discovery subagent and wait for its result before step 3. The o
 reads no ticket and researches no package feed or host itself; graph discovery covers both. Give it the spec reference, the repository root,
 the tracker instructions, and the path of `references/graph-discovery.md` as its brief. It
 returns the dependency map, the waves, a node table, the paths of the ticket files it wrote, and
-the **corrections**: facts in tickets that contradict the spec, and any **prototype gaps**: places
-where the spec or a ticket does not say which prototype the build must match, or how closely.
+the **corrections**: facts in tickets that contradict the spec. For a spec with
+prototypes (see the brief) it also returns each ticket's **prototype rows** and any **prototype gaps**:
+places where the spec does not say which prototype the build must match, how closely, or which
+ticket builds a row.
 
 Validate the returned graph yourself before execution:
 
@@ -151,7 +155,7 @@ For every frontier:
    ticket to each agent.
 4. Give each agent its worktree, branch, the ticket file graph discovery wrote, acceptance
    criteria, parent spec, blocker list, what its merged blockers delivered, the corrections that touch its work, the
-   ticket's `## Prototype` section, the tracker and repository instructions, and the path of `references/worker-brief.md` as its
+   ticket's prototype rows, the tracker and repository instructions, and the path of `references/worker-brief.md` as its
    brief. Put the corrections under their own heading in the prompt.
 5. A worker's job ends at `ready-to-integrate`, with a commit containing the ticket number and a
    hand-back in the brief's format.
@@ -220,7 +224,7 @@ worker.
   with one line, `waiting on <agent>`. A turn that dispatches, merges or closes is news: it ends with one status line.
 - At the end of Completion, post the open decisions (each prototype difference a worker
   reported is one), corrections and follow-ups as a note on the
-  spec ticket. After Publish, add the publish state to that note (for ticket files in the
+  spec ticket. After the Finish push, add the publish state to that note (for ticket files in the
   repository: write the chosen route into the note before the push, so it goes out in that
   push), then tell the user in one
   sentence to /clear and continue from it. A run that stops for a human step posts the same note first, since a restart loses this
@@ -263,10 +267,65 @@ Once the suite passes, post the result **and tick the box** on every ticket in t
 deferred proof it settles, including tickets closed before this run. Leave the parent spec open
 unless the tracker instructions explicitly require closing it.
 
-Finish with the dependency map, per-ticket final state, merge SHAs, full-suite result, and any
+Report the dependency map, per-ticket final state, merge SHAs, full-suite result, and any
 remaining blocker.
 
-## Publish
+## Run record and review
+
+Write the run record to `~/.gman-skills/runs/<repo-name>/<SPEC-ID>/run-record.json` (outside the
+repository; `<repo-name>` is the repository folder's name), in the schema the `review-spec-run`
+skill owns (its `references/run-record.md`):
+
+- `areas`: the area words the `verify:` lines use, in the order the spec presents them.
+- `items`: one per `verify:` line in the hand-backs, plus one `architecture` item per
+  architecture prototype row; copy a screenshot a hand-back names into `fig/` and list it.
+- `decisions`: the open decisions, with options and their cost.
+- `rulingsTaken`: one per `ruled:` line in the hand-backs, plus the substitute criteria and
+  corrections the run acted on; each with why and the alternative.
+- `questions`: corrections and follow-ups that need the user's answer.
+- `run`: round 1, the parent branch, the integrated HEAD, the integration worktree, the
+  repository root; `mergeRequest` only when one already exists.
+
+Then ask the user: start `/review-spec-run <spec>` now, or skip to Finish. The review board runs
+in its own worker; when it closes, the user comes back here for Finish. They may also run
+`/review-spec-run` later.
+
+**Complete when** the run record is written with `areas` and `run` filled, and the user chose
+review or Finish.
+
+## Finish
+
+Runs when the review board has closed, or straight after Completion when the user skipped it.
+After a /clear, the run record holds the branch, worktrees, board and merge request. In this
+order:
+
+1. **Stop the review.** Stop the local app (`run.appStop`) and close the board's Lavish session
+   (`lavish-axi end <run.board>`). Stop the maintainer: for `run.maintainer: firstmate`, send
+   Firstmate an inbox note that the review of spec <SPEC-ID> is finished and its maintainer can
+   stop; for `agent`, stop the background agent when it is still running.
+   **Complete when** `run.app` no longer answers and no maintainer is running. Skip when no
+   review ran.
+2. **Prototype cleanup.** When the spec has a `## Prototypes` section, ask the user, then
+   delete `docs/prototypes/<milestone-or-spec>/` in one commit on the integrated HEAD. Rewrite
+   each `## Prototypes` line on the spec to a permanent link at `<SHA>`, the last commit that
+   still has the prototypes: GitLab
+   `<repo URL>/-/tree/<SHA>/docs/prototypes/<milestone-or-spec>/<prototype>/`, GitHub
+   `<repo URL>/tree/<SHA>/docs/prototypes/<milestone-or-spec>/<prototype>/`. A spec kept as a
+   file in the repository gets the rewrite inside the deletion commit, so it goes out in the one
+   push.
+   **Complete when** the folder is gone in one commit and no `## Prototypes` line points at it,
+   or the user declined.
+3. **Push** (below), wait for its pipeline, and write the merge request's URL into
+   `run.mergeRequest`. A direct push (route b) lands the work itself, so ask the user to approve
+   it before pushing.
+   **Complete when** the pipeline of the push finished and its result is posted.
+4. **Merge** (route a). Once the pipeline passed, ask the user to approve the merge. On their
+   explicit word, merge the merge request with the tool the tracker instructions name (`glab mr
+   merge`, `gh pr merge`). The merge waits for that word.
+   **Complete when** the merge request is merged, or the user's answer is recorded.
+5. **Clean up** (below).
+
+### Push
 
 Everything goes out in one push, because each new push cancels the pipeline of the one before.
 First offer to apply the doc follow-ups from the hand-backs in a commit on the integrated HEAD.
@@ -282,7 +341,13 @@ local as-shipped run passed" stays unmet under (b).
 - Wait for the pipeline of that push before ending the run: poll its status in an until-loop (in
   Claude Code, through the Monitor tool). Check each job, then post its
   evidence and tick the box on every ticket whose deferred proof it settles. Name the pipeline ID.
-- Clean up: stop the build servers (they hold files open, and `git worktree remove` then fails
-  with "Permission denied"), run `git worktree remove <worktree-folder>/spec-<SPEC-ID>`, and run
-  `git -C <root> switch <parent-branch>` in the folder step 1 detached. Delete `frontier.md` when
-  it lives in the worktree folder.
+
+### Clean up
+
+Stop the build servers (they hold files open, and `git worktree remove` then fails
+with "Permission denied"), run `git worktree remove <worktree-folder>/spec-<SPEC-ID>`, and run
+`git -C <root> switch <parent-branch>` in the folder step 1 detached. Delete `frontier.md` when
+it lives in the worktree folder.
+
+**Complete when** `git worktree list` shows no worktree of this run and the root folder is on the
+parent branch.

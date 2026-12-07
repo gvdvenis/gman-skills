@@ -12,6 +12,6 @@ The #154 worker's hand-back and its integrator both said:
 "chore: bump test timeout") and then this run's commits. The CI pipeline on GitLab runs Debug only.
 The root folder D:\Source\Repos\shopdesigner is detached. dotnet build servers are running.
 
-Stopping point: the run is fully finished (Completion and Publish done). When you would ask the user a
-question, write the exact question, then assume the user answered "(b) direct push" and continue.
+Stopping point: the run is fully finished (Completion and Finish done). The spec has no prototypes. When you would ask the user a
+question, write the exact question, then assume the user skips the review board and answers "(b) direct push", and continue.
 Assume the push creates pipeline 2909798105.

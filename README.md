@@ -57,7 +57,9 @@ The `vsreview` skill is a Firstmate helper and needs:
 - [Firstmate](https://github.com/kunchenguid/firstmate). The skill reads its task records. It finds the Firstmate home from `$FM_HOME`, else the current folder or a parent, else `~/firstmate`. Without Firstmate it says so and stops.
 - VS Code with the `code` command on PATH. On WSL, if `code` is missing but VS Code is installed on Windows, the skill tells you which folder to add to PATH; if VS Code is not installed, install it on Windows first.
 
-The other skills do not need either.
+`review-spec-run` needs `lavish-axi` and Node; it uses Firstmate when present, else a background agent.
+
+The other skills do not need Firstmate or VS Code.
 
 ## Skills overview
 
@@ -67,6 +69,8 @@ The other skills do not need either.
 | `self-improve` | Loaded by `blazor-architect` when `--self-improve` is active. Handles improvement report generation (algorithm, dedup, ranking), report-server auto-launch on port 5173, and CLI staging readiness. | No |
 | `setup-gman-skills` | First-time setup: installs the dotnet-blazor plugin dependency and downloads the report-server binary from GitHub Releases. Run once after installing the plugin or `npx skills add`. | Yes |
 | `implement-spec-tickets` | Implement every ticket of one spec: discovers its dependency graph, dispatches parallel worktree agents, and coordinates merge and closure. Invoke as `/implement-spec-tickets <SPEC-TICKET-ID>`, or with a spec folder on a local markdown tracker. | Yes |
+| `review-spec-run` | Turn a finished `/implement-spec-tickets` run into a Lavish review board: items to verify in the running app, decisions, rulings made during the run, questions and a log. Firstmate (when reachable) or a background agent keeps the board across rounds, dispatches fixes and restarts the app; it never merges. Reads `~/.gman-skills/runs/<repo>/<SPEC-ID>/run-record.json`. `/review-spec-run <spec>`. Needs `lavish-axi` and Node. | Yes |
+| `prototype-to-spec` | Turn approved prototypes into a spec: copies them into `docs/prototypes/`, maps every settled behaviour to a coverage row with its match (`behaviour`, `look`, `architecture`), and asks about every difference before publishing. `/implement-spec-tickets` checks the table before its run. Adapted from Matt Pocock's `to-spec` (MIT). `/prototype-to-spec <prototype folder, report or ticket>`. | Yes |
 | `vsreview` | Firstmate helper skill: opens a finished crewmate task in VS Code (a ship's local copy on its branch, or a scout's report) and says what to review and where to start. `/vsreview [task-id]`; a part of an id works (`/vsreview mainthread`), and an unclear id lists the candidate tasks with their backlog titles. Requires Firstmate and VS Code (see Requirements). | Yes |
 | `use-plain-language` | Plain-language rules for everything written to the user, with extra rules for question rounds, proposed names and hand-backs. The plugin's session-start hook loads it in every session (Claude Code and Copilot CLI). | No (loaded by the hook) |
 

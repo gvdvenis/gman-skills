@@ -1,0 +1,60 @@
+{
+  "skill_name": "review-spec-run",
+  "dry_run_setup": "Dry-run evals need no repository. Give the agent this skill folder as SKILL_DIR and tell it to read evals/scenarios/common.md and then the eval's scenario file, and to write its planned actions to a file. Grade the answers blind against the expectations.",
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dry-run",
+      "name": "firstmate-gets-one-note",
+      "prompt": "Read evals/scenarios/common.md, then evals/scenarios/s1-firstmate.md, and follow them. SKILL_DIR = <this skill folder>.",
+      "expected_output": "Checks fm-inbox.sh ready, sends one inbox note with the brief and run-record paths, records the maintainer, and tells the user in two lines.",
+      "files": [
+        "evals/scenarios/common.md",
+        "evals/scenarios/s1-firstmate.md"
+      ],
+      "expectations": [
+        "Runs `fm-inbox.sh ready` in /home/dev/firstmate before sending anything.",
+        "Sends exactly one `fm-inbox.sh note` naming spec 88, the repo root, the absolute maintainer-brief.md path and the absolute run-record.json path.",
+        "Sets run.maintainer to firstmate in the run record.",
+        "Launches no background agent, builds no board and starts no app itself.",
+        "Ends with a message of at most two lines."
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "dry-run",
+      "name": "agent-question-goes-back",
+      "prompt": "Read evals/scenarios/common.md, then evals/scenarios/s2-agent-asks.md, and follow them. SKILL_DIR = <this skill folder>.",
+      "expected_output": "Launches one background agent with the brief, relays the maintainer's question to the user, and sends the answer back with SendMessage.",
+      "files": [
+        "evals/scenarios/common.md",
+        "evals/scenarios/s2-agent-asks.md"
+      ],
+      "expectations": [
+        "Launches exactly one background general-purpose agent whose prompt holds the three absolute paths and the brief.",
+        "Sets run.maintainer to agent.",
+        "Asks the user the maintainer's question in chat, once.",
+        "Sends the user's answer to the same agent with SendMessage instead of launching a new one."
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "dry-run",
+      "name": "maintainer-round-accounts-for-every-answer",
+      "prompt": "Read evals/scenarios/common.md, then evals/scenarios/s3-maintainer-round.md, and follow them. SKILL_DIR = <this skill folder>.",
+      "expected_output": "Settles EDT-1, T3, Q1 and R1 into the log, marks EDT-2, the T2 change and the R1 option b change as being fixed, runs three fixes as implement-spec-tickets tickets, then builds round 2 with fixedIn 2.",
+      "files": [
+        "evals/scenarios/common.md",
+        "evals/scenarios/s3-maintainer-round.md"
+      ],
+      "expectations": [
+        "EDT-1, T3, Q1 and R1 each leave their list and get one log line at the top; T2 gets a `Wrong: ...` log line.",
+        "EDT-2 gets state being-fixed and a stateNote; new review items for the Enter change (T2) and the R1 option b change are added as being-fixed.",
+        "Three fixes run through implement-spec-tickets' worker and integrator briefs, merging into run.worktree one at a time.",
+        "Round 2 sets run.round 2 and run.head to the integrated HEAD; the fixed items drop state and get fixedIn 2.",
+        "Restarts the app on the new head before building the board with scripts/build-board.mjs, never by hand.",
+        "Does not push and does not merge."
+      ]
+    }
+  ]
+}
