@@ -61,8 +61,14 @@ Answered items stay on the board, marked answered by the page itself, until you 
 round. Reply once with `lavish-axi poll <run.board> --agent-reply "<what happens next>"` only
 when the user is waiting on you, else move on.
 
-Run each fix as a ticket of `implement-spec-tickets` (its SKILL.md steps 4 and 5): the item's
-ticket, the user's note as the acceptance criterion, merging into `run.worktree`.
+The spec's tickets are already closed and stay closed. Each fix gets a **follow-up ticket**:
+
+1. Create one ticket per fix with the tracker instructions: `Part of <spec>` (as its
+   `## Parent`), a link to the original ticket and the board item's id, and the user's note as
+   its acceptance criterion.
+2. Claim it, then run it as `implement-spec-tickets` runs a ticket (its SKILL.md steps 4 and 5),
+   merging into `run.worktree`. The integrator closes the follow-up ticket.
+3. Record the follow-up ticket on the board item's `ticket` field (`#<original> → #<follow-up>`).
 
 **Complete when** every answer is settled or has a dispatched fix, and every fix is integrated
 or failed.

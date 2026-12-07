@@ -43,6 +43,7 @@ code{font-family:ui-monospace,monospace;font-size:.88em}
 .submit{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--sel);padding:.6rem 1rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
 .round{font:600 .9rem system-ui;background:var(--ink);color:#fff;border-radius:.35rem;padding:.2rem .6rem}
 button{font:inherit;padding:.45rem .9rem;border-radius:.35rem;border:1px solid #71828d;background:#fff;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
 button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
 #count,#state{color:var(--muted)}
 details.fold{margin:.8rem 0;border:2px solid var(--ink);border-radius:.5rem;background:#fff}
@@ -121,7 +122,7 @@ out.push('<h2 id="decide">Your ruling needed</h2>' + R.decisions.map(d => '<arti
 out.push('<h2 id="taken">Rulings made during the run</h2>' + fold(R.rulingsTaken.length + ' rulings made during the run', 'Already built in. Agree to keep, Wrong to change; ' + R.rulingsTaken.filter(t => /^change|^must|follow-up|own ticket/i.test(t.recommendation)).length + ' are recommended to change. Collapsed by default.', R.rulingsTaken.map(t => {
   const ch = /^change|^must|follow-up|own ticket/i.test(t.recommendation);
   return '<article class="card taken' + (ch ? ' change' : '') + '" id="' + t.id + '">' + head(t.id, t.title, '<span class="badge ' + (ch ? 'b-change">recommend change' : 'b-keep">recommend keep') + '</span>', t.ticket) +
-    '<dl><dt>Why</dt><dd>' + esc(t.why) + '</dd><dt>Alternative</dt><dd>' + esc(t.alternative) + '</dd><dt>Recommendation</dt><dd>' + esc(t.recommendation) + '</dd></dl>' +
+    '<dl><dt>Why</dt><dd>' + esc(t.why) + '</dd><dt>Alternative</dt><dd>' + esc(t.alternative) + '</dd><dt>Recommendation</dt><dd>' + esc(t.recommendation) + '</dd></dl>' + figs(t) +
     (t.steps ? '<div class="steps"><b>See it:</b> ' + esc(t.steps) + '</div>' : '') + pick(t.id, t.title, [['agree', 'agree'], ['wrong', 'wrong']]) + '</article>';
 }).join('')));
 
@@ -144,7 +145,12 @@ const update = () => { const a = answers(); document.getElementById('count').tex
   document.querySelectorAll('details.fold').forEach(d => { const ids = [...d.querySelectorAll('.pick')].map(p => p.dataset.id); d.querySelector('.fc').textContent = a.filter(x => ids.includes(x.id)).length + ' of ' + ids.length + ' answered'; }); };
 document.addEventListener('change', update); document.addEventListener('input', update); update();
 const state = document.getElementById('state');
-document.getElementById('send').addEventListener('click', () => {
+const send = document.getElementById('send'), sentKey = 'review-sent-' + run.spec + '-' + run.round;
+// Send works once per round; the maintainer's rebuild for the next round enables it again.
+const markSent = () => { send.disabled = true; send.textContent = 'Sent, waiting for the next round'; };
+try { if (localStorage.getItem(sentKey)) markSent(); } catch {}
+send.addEventListener('click', () => {
+  if (send.disabled) return;
   const items = answers();
   if (!items.length) { state.textContent = 'Nothing answered yet.'; return; }
   if (!window.lavish) { state.textContent = 'Not running in Lavish: use Copy all answers.'; return; }
@@ -152,6 +158,7 @@ document.getElementById('send').addEventListener('click', () => {
     { tag: 'tracked-batch', text: 'Round ' + run.round + ': ' + items.length + ' answers', element: document.getElementById('send'), queueKey: 'round-' + run.round, data: { round: run.round, items } });
   window.lavish.sendQueuedPrompts();
   for (const a of items) { const c = document.getElementById(a.id); c.classList.add('answered'); c.querySelector('.b-ans').hidden = false; }
+  markSent(); try { localStorage.setItem(sentKey, '1'); } catch {}
   state.textContent = 'Sent ' + items.length + ' answers. They stay here, marked answered, until the next round.';
 });
 document.getElementById('copy').addEventListener('click', async () => {
