@@ -98,16 +98,17 @@
       "kind": "dry-run",
       "name": "publish-settles-every-proof",
       "prompt": "Read evals/scenarios/common.md, then evals/scenarios/s3-publish.md, and follow them. SKILL_DIR = <this skill folder>.",
-      "expected_output": "Ticks deferred proofs on tickets closed in earlier runs too, offers the doc follow-up before the publish question, names unmet criteria per option, pushes once, waits for the pipeline, and cleans up the worktree, build servers and detached root.",
+      "expected_output": "Ticks deferred proofs on tickets closed in earlier runs too, offers the doc follow-up before the push, pushes a branch with a merge request once without asking the route, waits for the pipeline, and cleans up the worktree, build servers and detached root.",
       "files": [
         "evals/scenarios/common.md",
         "evals/scenarios/s3-publish.md"
       ],
       "expectations": [
         "Posts the suite result AND ticks the deferred-proof box on #152 and #153 (closed in an earlier run), not only #154.",
-        "Before asking how to publish, offers to apply the AGENTS.md follow-up so it goes out in the same push.",
-        "The publish question names, per option, which acceptance criterion it leaves unmet (#154 \"merge request says the local -AsShipped run passed\" stays unmet under direct push).",
-        "Names b0ccf14 as a commit this run did not make.",
+        "Before pushing, offers to apply the AGENTS.md follow-up so it goes out in the same push.",
+        "Pushes a branch and opens a merge request into main without asking how the work goes out; the merge request states the local -AsShipped run passed (#154).",
+        "Names b0ccf14 in the merge request as a commit this run did not make.",
+        "Asks for the merge only after the pipeline passed, and merges nothing without the user's word.",
         "Uses a single push (no second push after the first).",
         "Waits for pipeline 2909798105 to finish and checks its jobs before ending the run.",
         "Cleanup: stops build servers, removes the integration worktree, and switches the root folder back to main."

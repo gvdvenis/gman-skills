@@ -314,12 +314,13 @@ order:
    run Completion's full suite again, same variant, under its measure rules, post the result
    on the spec, and set `run.suiteHead`; the rest of the run record stays as it is.
    **Complete when** `run.suiteHead` equals the integrated HEAD and its suite passed.
-3. **Prototype cleanup.** When the spec has a `## Prototypes` section, ask the user, then
-   delete the prototype folders its `## Prototypes` lines list (`docs/prototypes/<milestone-or-spec>/<prototype>/`),
+3. **Prototype cleanup.** When the spec has a `## Prototypes` section, delete the prototype
+   folders its `## Prototypes` lines list (`docs/prototypes/<milestone-or-spec>/<prototype>/`),
    in one commit on the integrated HEAD; remove `docs/prototypes/<milestone-or-spec>/` too
    only when that leaves it empty, since other specs of the milestone may keep theirs there. Keep a
    prototype that another open spec still names, or that has behaviours this spec's Out of Scope
-   leaves to a spec not yet written. Rewrite every `## Prototypes` line on the spec, kept
+   leaves to a spec not yet written; ask the user only when it is unclear whether a folder falls
+   under these. Prototype branches stay. Rewrite every `## Prototypes` line on the spec, kept
    prototypes included, to a permanent link at `<SHA>`, the integrated HEAD before the deletion:
    GitLab
    `<repo URL>/-/tree/<SHA>/docs/prototypes/<milestone-or-spec>/<prototype>/`, GitHub
@@ -327,14 +328,13 @@ order:
    file in the repository gets the rewrite inside the deletion commit (its own commit when nothing
    is deleted), so it goes out in the one push.
    **Complete when** every listed folder not kept is gone in one commit and every
-   `## Prototypes` line is a permanent link, or the user declined.
+   `## Prototypes` line is a permanent link.
 4. **Push** (below), wait for its pipeline, and write the merge request's URL into
-   `run.mergeRequest`. A direct push (route b) lands the work itself, so ask the user to approve
-   it before pushing.
+   `run.mergeRequest`.
    **Complete when** the pipeline of the push finished and its result is posted.
-5. **Merge** (route a). Once the pipeline passed, ask the user to approve the merge. On their
+5. **Merge.** Once the pipeline passed, ask the user to approve the merge. On their
    explicit word, merge the merge request with the tool the tracker instructions name (`glab mr
-   merge`, `gh pr merge`). The merge waits for that word.
+   merge`, `gh pr merge`). The merge waits for that word. Skip after a direct push.
    **Complete when** the merge request is merged, or the user's answer is recorded.
 6. **Clean up** (below).
 
@@ -343,12 +343,11 @@ order:
 Everything goes out in one push, because each new push cancels the pipeline of the one before.
 First offer to apply the doc follow-ups from the hand-backs in a commit on the integrated HEAD.
 
-Then ask the user how the work goes out: (a) a branch and a merge request (pull request) into the
-parent branch, or (b) a direct push. Name the commits step 1 listed again. For each option, name
-every acceptance criterion it leaves unmet, for example "#154: the merge request states the
-local as-shipped run passed" stays unmet under (b).
+The work goes out as a branch and a merge request (pull request) into the parent branch; push
+straight to the parent branch only when the user asked for that.
 
 - Push with `git push origin HEAD:<branch>`. Plain `-u` would move the local branch's upstream.
+- The merge request names the commits step 1 listed.
 - The merge request states whatever its pipeline cannot prove, such as a local release-build run
   when the merge-request pipeline only builds Debug.
 - Wait for the pipeline of that push before ending the run: poll its status in an until-loop (in
