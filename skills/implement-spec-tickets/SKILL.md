@@ -92,8 +92,10 @@ the run's source of truth, and continue immediately without requesting approval.
 
 Then check the spec's preconditions (a "Waits for" line, a required credential, tool or workload)
 against the corrections and against this machine, before the first dispatch. A precondition the
-user must meet goes to them as a **human step** (see `references/human-steps.md`). Frontier
-tickets that do not need it start meanwhile.
+user must meet goes to them as a **human step** (see `references/human-steps.md`). One an outside
+event settles (an upstream merge request merging) you wait for inside one turn, with an
+until-loop on its state (in Claude Code, through the Monitor tool). Frontier tickets that do not
+need it start meanwhile.
 
 A prototype gap stops the run before the first dispatch: post it as a human step and start no
 ticket. Every ticket may depend on the answer, and a run that should go unattended needs it
