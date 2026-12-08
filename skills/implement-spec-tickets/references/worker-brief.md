@@ -49,10 +49,13 @@ integration worktree belong to the integrator.
 - **Prototype first.** When the orchestrator gave you prototype rows, read the prototype under
   `docs/prototypes/` before writing code. The prototype is the reference; the ticket text is its
   summary. Prove each row by its match, as the `prototype-to-spec` skill defines it (its
-  SKILL.md, step 2; a sibling of this skill's folder); keep screenshot pairs in the temp folder.
+  SKILL.md, step 2; a sibling of this skill's folder).
   A row's Decision column rules: for `changed: <what>`, the decided form is the target you
   prove; a `left out` row is not built. When the build cannot match a row's target and its
   Decision column is empty, report the difference as an open decision.
+- **Figures.** Save every screenshot and figure to `~/.gman-skills/runs/<repo-name>/<SPEC-ID>/fig/`
+  (`<repo-name>`: the repository folder's name), outside the worktree, whose `bin/` goes at
+  cleanup. Name each path in the hand-back.
 - **Secrets stay with the user.** Work only with credentials already in the process environment.
   When a step needs one that is missing, stop and report it as a blocker.
 - **Commit** with the ticket number in the message.
@@ -65,7 +68,7 @@ At most 30 lines, plus the `verify:` and `ruled:` lines:
 state: ready-to-integrate | blocked | failed
 commit: <SHA>
 changed: <files>
-tests: <exact command> - <passed>/<failed>
+tests: <the exact command, filter string included, that reruns these tests> - <passed>/<failed>
 review: done | skipped (<reason>)
 criteria:
   - <criterion>: met | not met | blocked | deferred proof (<run that proves it>) - <one line of evidence>

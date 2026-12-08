@@ -187,7 +187,8 @@ Finished tickets enter a merge queue: one merge at a time, in ascending ticket n
 
 Integration is mechanical, so it runs in a **fresh context**. Spawn one new integrator agent per
 ticket. Give it the integration worktree, the integrated HEAD, the ticket branch, the worker's
-hand-back, the tracker instructions, and the path of `references/integrator-brief.md` as its brief.
+hand-back verbatim, the tracker instructions, and the path of `references/integrator-brief.md` as
+its brief.
 
 When the integrator reports a failed merge or failing tests, the parent branch is still at the
 integrated HEAD. Send the failure to the original worker as its one focused follow-up.
@@ -278,7 +279,7 @@ skill owns (its `references/run-record.md`):
 
 - `areas`: the area words the `verify:` lines use, in the order the spec presents them.
 - `items`: one per `verify:` line in the hand-backs, plus one `architecture` item per
-  architecture prototype row; copy a screenshot a hand-back names into `fig/` and list it.
+  architecture prototype row; list the screenshots a hand-back names (workers save them in `fig/`).
 - `decisions`: the open decisions, with options and their cost.
 - `rulingsTaken`: one per `ruled:` line in the hand-backs, plus the substitute criteria and
   corrections the run acted on; each with why and the alternative.
