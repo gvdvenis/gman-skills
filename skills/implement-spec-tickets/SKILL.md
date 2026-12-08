@@ -285,7 +285,9 @@ skill owns (its `references/run-record.md`):
 - `questions`: corrections and follow-ups that need the user's answer.
 - `run`: a new `id`, round 1, the parent branch, the integrated HEAD (also as `suiteHead`, the HEAD the full
   suite passed on), the integration worktree, the
-  repository root; `mergeRequest` only when one already exists.
+  repository root; `mergeRequest` only when one already exists; `appStart`, the recipe that
+  started the app during this run (from the repository's run skill or `AGENTS.md` otherwise),
+  and `app` and `appStop` when known.
 
 Then ask the user: start `/review-spec-run <spec>` now, or skip to Finish. The review board runs
 in its own worker; when it closes, the user comes back here for Finish. They may also run

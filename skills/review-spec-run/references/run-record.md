@@ -12,7 +12,9 @@ run      id (stable per run: <SPEC-ID>-<Completion's UTC time, YYYYMMDDTHHMMSSZ>
          repo (repository root), worktree (integration worktree),
          mergeRequest (URL; empty until the work is pushed), board (path of board.html),
          maintainer ("firstmate" | "agent"),
-         app (URL), appStart (how to open it, what to avoid), appStop (command or PID),
+         app (URL), appStop (command or PID),
+         appStart (recipe: command run in the integration worktree, gitignored local
+         settings to copy from the main checkout, address to open, what to avoid),
          snapshot (optional one-line context)
 areas    [area]                       required; order of the area headings under To review
 items    [{id, ticket, area, kind, title, steps, fixedIn?, state?, stateNote?, figures?}]

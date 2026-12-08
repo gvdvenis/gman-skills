@@ -25,14 +25,17 @@ answers on the right.
 
 ## 1. Start the app
 
-Find how to run the project: its run skill, else the run instructions in its `AGENTS.md`.
-When neither exists, ask the user once: through Firstmate's own channel when Firstmate maintains
-the board; as a background agent, end your turn with the question as your result, so the
-invoking session asks the user and sends the answer back. Keep the answer in `run.appStart`.
-Start the app from the integration worktree (`run.worktree`) on `run.branch`, then fill
-`run.app`, `run.appStart` and `run.appStop`.
+Use `run.appStart` when the run record has one. Otherwise find how to run the project: its run
+skill, else the run instructions in its `AGENTS.md`. When neither exists, ask the user once:
+through Firstmate's own channel when Firstmate maintains the board; as a background agent, end
+your turn with the question as your result, so the invoking session asks the user and sends the
+answer back. Keep the answer in `run.appStart`.
+Copy the gitignored local settings the app needs (such as `appsettings.Development.json`) from
+the main checkout (`run.repo`) into the integration worktree (`run.worktree`). Start the app
+there on `run.branch`, then fill `run.app`, `run.appStart` and `run.appStop`.
 
-**Complete when** the app answers at `run.app` on the branch's current HEAD.
+**Complete when** the page at `run.app` loads in a browser with no start error, on the address
+the user will open (local or tailnet), on the branch's current HEAD.
 
 ## 2. Build the round
 
@@ -91,7 +94,7 @@ or failed.
 2. Restart the app on the updated branch (`run.appStop`, then step 1's start).
 
 **Complete when** the record holds the new round and head, no item from this round's fixes is
-still `being-fixed` without a reason, and the app answers at `run.app` on the new head. Then
+still `being-fixed` without a reason, and step 1's completion holds on the new head. Then
 back to step 2.
 
 ## 5. Final check
