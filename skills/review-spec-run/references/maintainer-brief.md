@@ -47,9 +47,12 @@ the user will open (local or tailnet), on the branch's current HEAD.
    the suite is green", options (a) Finish, (b) another review round.
 3. Build the board and open it: `lavish-axi <run.board>` (`--reopen` only when the user
    asked for another look).
-4. Wait for answers with `lavish-axi poll <run.board>` in the foreground.
+4. Wait for answers with `lavish-axi poll <run.board>` in the foreground. As a Firstmate
+   maintainer, arm Firstmate's board listener instead, once per round:
+   `bin/fm-procevent-lavish.sh arm <run.board> --agent-reply-file <file>` in its home (`--help`
+   there), and read its result with `read`.
 
-**Complete when** a poll returned the user's answer batch.
+**Complete when** a poll or the listener returned the user's answer batch.
 
 ## 3. Act on the answers
 
@@ -69,8 +72,9 @@ The first fix dispatched this round moves the head: stop the running suite and d
 result.
 
 Answered items stay on the board, marked answered by the page itself, until you build the next
-round. Reply once with `lavish-axi poll <run.board> --agent-reply "<what happens next>"` only
-when the user is waiting on you, else move on.
+round. Reply once with `lavish-axi poll <run.board> --agent-reply "<what happens next>"` (as a
+Firstmate maintainer: write it to the next arm's `--agent-reply-file`) only when the user is
+waiting on you, else move on.
 
 The spec's tickets are already closed and stay closed. Each fix gets a **follow-up ticket**:
 
@@ -78,8 +82,14 @@ The spec's tickets are already closed and stay closed. Each fix gets a **follow-
    `## Parent`), a link to the original ticket and the board item's id. Its acceptance criterion is the
    item's text plus the target the user chose (the decision option, the ruling's alternative,
    the corrected behaviour); the user's note goes beside it as context.
-2. Run it as `implement-spec-tickets` runs a ticket (its SKILL.md steps 4 and 5, where step 4
-   claims it), merging into `run.worktree`. The integrator closes the follow-up ticket.
+2. Build each small fix yourself in `run.worktree`, one commit per ticket, then run the
+   affected tests of all of them as one combined filter (the worker brief's "Affected tests
+   only") and close each ticket as the integrator brief's step 6 does. Run a large fix as
+   `implement-spec-tickets` runs a ticket (its SKILL.md steps 4 and 5, where step 4 claims it),
+   merging into `run.worktree`; its integrator closes the ticket. Parallel workers are for large
+   fixes only, since parallel browser tests compete for the machine.
+   After a tweak to a tested fix, rerun only the tests the tweak touches, and rebuild only when
+   a source file changed.
 3. Record the follow-up ticket on the board item's `ticket` field (`#<original> → #<follow-up>`).
 
 **Complete when** every answer is settled or has a dispatched fix, and every fix is integrated
@@ -91,7 +101,8 @@ or failed.
    drops `state` and gets `fixedIn: <round>`; a failed fix stays `being-fixed` with the
    reason in `stateNote`. Turn new `verify:` and `ruled:` lines from the fix hand-backs into
    items and rulings taken.
-2. Restart the app on the updated branch (`run.appStop`, then step 1's start).
+2. Restart the app on the updated branch (`run.appStop`, then step 1's start) in the
+   background beside the round's last affected-test run.
 
 **Complete when** the record holds the new round and head, no item from this round's fixes is
 still `being-fixed` without a reason, and step 1's completion holds on the new head. Then
@@ -115,5 +126,7 @@ a follow-up, a repeating failure bisected over the review's merges).
 
 After a green final check, build the board one last time, then
 `lavish-axi reply <run.board> --agent-reply "Review closed: continue with /implement-spec-tickets Finish"`.
+As a Firstmate maintainer, retire the listener (`bin/fm-procevent-lavish.sh retire <run.board>`)
+and settle every notification it sent after the close.
 Leave the app running and the branch unpushed for `implement-spec-tickets` Finish. Report back
 in at most 5 lines: rounds, items verified, fixes merged, the final suite result.
