@@ -227,7 +227,7 @@ worker.
   spec ticket. After the Finish push, add the publish state to that note (for ticket files in the
   repository: write the chosen route into the note before the push, so it goes out in that
   push), then tell the user in one
-  sentence to /clear and continue from it. A run that stops for a human step posts the same note first, since a restart loses this
+  sentence to /clear and type `/gman-skills:implement-spec-tickets <SPEC-ID>` to continue from it. A run that stops for a human step posts the same note first, since a restart loses this
   context.
 
 ## Completion
@@ -289,12 +289,13 @@ skill owns (its `references/run-record.md`):
   started the app during this run (from the repository's run skill or `AGENTS.md` otherwise),
   and `app` and `appStop` when known.
 
-Then ask the user: start `/review-spec-run <spec>` now, or skip to Finish. The review board runs
-in its own worker; when it closes, the user comes back here for Finish. They may also run
-`/review-spec-run` later.
+Then tell the user the two commands to type, since both skills are user-only
+(`disable-model-invocation`): `/gman-skills:review-spec-run <SPEC-ID>` for the review board,
+which runs in its own worker, or `/gman-skills:implement-spec-tickets <SPEC-ID> Finish` to skip
+it. After the board closes, they type the Finish command.
 
-**Complete when** the run record is written with `areas` and `run` filled, and the user chose
-review or Finish.
+**Complete when** the run record is written with `areas` and `run` filled, and the user has
+both commands.
 
 ## Finish
 

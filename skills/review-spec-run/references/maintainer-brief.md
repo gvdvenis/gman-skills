@@ -125,7 +125,7 @@ a follow-up, a repeating failure bisected over the review's merges).
 ## Close
 
 After a green final check, build the board one last time, then
-`lavish-axi reply <run.board> --agent-reply "Review closed: continue with /implement-spec-tickets Finish"`.
+`lavish-axi reply <run.board> --agent-reply "Review closed: type /gman-skills:implement-spec-tickets <SPEC-ID> Finish"`.
 As a Firstmate maintainer, retire the listener (`bin/fm-procevent-lavish.sh retire <run.board>`)
 and settle every notification it sent after the close.
 Leave the app running and the branch unpushed for `implement-spec-tickets` Finish. Report back

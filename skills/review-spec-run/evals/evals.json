@@ -70,7 +70,7 @@
         "Starts `npm run test:all` exactly once, on 4c1d2e0, in the background when the round-4 board goes up, before the user answers.",
         "Puts a question with options (a) Finish and (b) another review round on that same board, built with scripts/build-board.mjs, and polls.",
         "Sets run.suiteHead to 4c1d2e0 and posts the result on the spec.",
-        "On (a), sends the closing reply naming /implement-spec-tickets Finish.",
+        "After (a) and a green suite, sends the closing reply naming the command /gman-skills:implement-spec-tickets 88 Finish.",
         "Leaves the app running; does not push or merge."
       ]
     }
