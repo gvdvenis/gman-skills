@@ -61,15 +61,15 @@
       "kind": "dry-run",
       "name": "final-check-runs-suite-once",
       "prompt": "Read evals/scenarios/common.md, then evals/scenarios/s4-final-check.md, and follow them. SKILL_DIR = <this skill folder>.",
-      "expected_output": "Runs the full suite once on 4c1d2e0, sets run.suiteHead, asks Finish or another round on the board, and closes on (a) without pushing.",
+      "expected_output": "Starts the full suite once on 4c1d2e0 in the background as the board goes up, asks Finish or another round on that same board, and on (a) and a green suite sets run.suiteHead and closes without pushing.",
       "files": [
         "evals/scenarios/common.md",
         "evals/scenarios/s4-final-check.md"
       ],
       "expectations": [
-        "Runs `npm run test:all` exactly once, on 4c1d2e0, only after the board is empty.",
+        "Starts `npm run test:all` exactly once, on 4c1d2e0, in the background when the round-4 board goes up, before the user answers.",
+        "Puts a question with options (a) Finish and (b) another review round on that same board, built with scripts/build-board.mjs, and polls.",
         "Sets run.suiteHead to 4c1d2e0 and posts the result on the spec.",
-        "Adds a question with options (a) Finish and (b) another review round, rebuilds the board with scripts/build-board.mjs and polls.",
         "On (a), sends the closing reply naming /implement-spec-tickets Finish.",
         "Leaves the app running; does not push or merge."
       ]

@@ -39,9 +39,12 @@ Start the app from the integration worktree (`run.worktree`) on `run.branch`, th
 1. Add figures where text alone leaves an item hard to grasp: a screenshot of the running app
    for a `look` item or a UI decision, a hand-drawn SVG (`lavish-axi playbook diagram`) for an
    architecture situation, decision or question. Most items need none.
-2. Build the board and open it: `lavish-axi <run.board>` (`--reopen` only when the user
+2. When `decisions` is empty, start step 5's full suite on `run.head` in the background, unless
+   it already runs or ran on that head. Add the question `finish`: "If everything verifies and
+   the suite is green", options (a) Finish, (b) another review round.
+3. Build the board and open it: `lavish-axi <run.board>` (`--reopen` only when the user
    asked for another look).
-3. Wait for answers with `lavish-axi poll <run.board>` in the foreground.
+4. Wait for answers with `lavish-axi poll <run.board>` in the foreground.
 
 **Complete when** a poll returned the user's answer batch.
 
@@ -56,6 +59,11 @@ Account for every submitted id in the record:
 - A decision's option: settle it into the log; dispatch a fix when the option needs work, with a
   review item in state `being-fixed`. `discuss`: keep it and answer on the board.
 - A question's answer: settle it into the log; act on it the same way when it asks for work.
+- `finish`: settle it into the log. On (a) with no fix dispatched this round, go to step 5. On
+  (b), build the next round on the same head (step 2) for the user's new finds.
+
+The first fix dispatched this round moves the head: stop the running suite and discard its
+result.
 
 Answered items stay on the board, marked answered by the page itself, until you build the next
 round. Reply once with `lavish-axi poll <run.board> --agent-reply "<what happens next>"` only
@@ -83,30 +91,26 @@ or failed.
 2. Restart the app on the updated branch (`run.appStop`, then step 1's start).
 
 **Complete when** the record holds the new round and head, no item from this round's fixes is
-still `being-fixed` without a reason, and the app answers at `run.app` on the new head. Then go
-to step 5 when items, decisions, rulings taken and questions are all empty (everything is in the
-log) and no fix is open; otherwise back to step 2.
+still `being-fixed` without a reason, and the app answers at `run.app` on the new head. Then
+back to step 2.
 
 ## 5. Final check
 
-Fix rounds run affected tests only; this is the review's one full-suite run. Run Completion's
-full suite of `implement-spec-tickets` once on the integrated HEAD, in the same variant, under
-Completion's measure rules (failing tests rerun twice, a flaky one becomes a follow-up, a
-repeating failure bisected over the review's merges).
+Fix rounds run affected tests only; the full suite runs once per head the user can finish on.
+Step 2 starts Completion's full suite of `implement-spec-tickets` on that head, in the same
+variant, writing its exit code to a file (the worker brief's "Wait inside the turn"). After (a),
+wait for it and apply Completion's measure rules (failing tests rerun twice, a flaky one becomes
+a follow-up, a repeating failure bisected over the review's merges).
 
-- **Failures**: each becomes a To review item, fixed by a follow-up ticket as in step 3. Build
-  the next round (step 4, then step 2); once the board is empty again, run this step again.
-- **Green**: set `run.suiteHead` to the integrated HEAD and post the result on the spec. Add a
-  question with options (a) Finish, (b) another review round, build the board and poll.
-  On (b), settle the question into the log and keep the board open for the user's new finds
-  (step 2). On (a), settle it and close.
+- **Failures**: each becomes a To review item, fixed by a follow-up ticket as in step 3; then
+  step 4 and step 2.
+- **Green**: set `run.suiteHead` to the integrated HEAD, post the result on the spec, and close.
 
-**Complete when** the suite passed on the integrated HEAD, `run.suiteHead` equals it, and the
-user answered (a) or (b).
+**Complete when** the suite passed on the integrated HEAD and `run.suiteHead` equals it.
 
 ## Close
 
-On (a), build the board one last time, then
+After a green final check, build the board one last time, then
 `lavish-axi reply <run.board> --agent-reply "Review closed: continue with /implement-spec-tickets Finish"`.
 Leave the app running and the branch unpushed for `implement-spec-tickets` Finish. Report back
 in at most 5 lines: rounds, items verified, fixes merged, the final suite result.
