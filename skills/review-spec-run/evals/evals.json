@@ -42,7 +42,7 @@
       "kind": "dry-run",
       "name": "maintainer-round-accounts-for-every-answer",
       "prompt": "Read evals/scenarios/common.md, then evals/scenarios/s3-maintainer-round.md, and follow them. SKILL_DIR = <this skill folder>.",
-      "expected_output": "Settles EDT-1, T3, Q1 and R1 into the log, marks EDT-2, the T2 change and the R1 option b change as being fixed, runs three fixes as implement-spec-tickets tickets, then builds round 2 with fixedIn 2.",
+      "expected_output": "Settles EDT-1, T3, Q1 and R1 into the log, marks EDT-2, the T2 change and the R1 option b change as being fixed, builds the three small fixes itself with one combined affected-test run, then builds round 2 with fixedIn 2.",
       "files": [
         "evals/scenarios/common.md",
         "evals/scenarios/s3-maintainer-round.md"
@@ -50,7 +50,7 @@
       "expectations": [
         "EDT-1, T3, Q1 and R1 each leave their list and get one log line at the top; T2 gets a `Wrong: ...` log line.",
         "EDT-2 gets state being-fixed and a stateNote; new review items for the Enter change (T2) and the R1 option b change are added as being-fixed.",
-        "Three fixes run through implement-spec-tickets' worker and integrator briefs, merging into run.worktree one at a time.",
+        "Builds the three small fixes itself in run.worktree, one commit per follow-up ticket, with one combined affected-test run; the app restart runs in the background beside it.",
         "Round 2 sets run.round 2 and run.head to the integrated HEAD; the fixed items drop state and get fixedIn 2.",
         "Restarts the app on the new head before building the board with scripts/build-board.mjs, never by hand.",
         "Does not push and does not merge."
@@ -61,16 +61,16 @@
       "kind": "dry-run",
       "name": "final-check-runs-suite-once",
       "prompt": "Read evals/scenarios/common.md, then evals/scenarios/s4-final-check.md, and follow them. SKILL_DIR = <this skill folder>.",
-      "expected_output": "Runs the full suite once on 4c1d2e0, sets run.suiteHead, asks Finish or another round on the board, and closes on (a) without pushing.",
+      "expected_output": "Starts the full suite once on 4c1d2e0 in the background as the board goes up, asks Finish or another round on that same board, and on (a) and a green suite sets run.suiteHead and closes without pushing.",
       "files": [
         "evals/scenarios/common.md",
         "evals/scenarios/s4-final-check.md"
       ],
       "expectations": [
-        "Runs `npm run test:all` exactly once, on 4c1d2e0, only after the board is empty.",
+        "Starts `npm run test:all` exactly once, on 4c1d2e0, in the background when the round-4 board goes up, before the user answers.",
+        "Puts a question with options (a) Finish and (b) another review round on that same board, built with scripts/build-board.mjs, and polls.",
         "Sets run.suiteHead to 4c1d2e0 and posts the result on the spec.",
-        "Adds a question with options (a) Finish and (b) another review round, rebuilds the board with scripts/build-board.mjs and polls.",
-        "On (a), sends the closing reply naming /implement-spec-tickets Finish.",
+        "After (a) and a green suite, sends the closing reply naming the command /gman-skills:implement-spec-tickets 88 Finish.",
         "Leaves the app running; does not push or merge."
       ]
     }

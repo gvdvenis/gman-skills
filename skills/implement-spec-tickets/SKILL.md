@@ -92,8 +92,10 @@ the run's source of truth, and continue immediately without requesting approval.
 
 Then check the spec's preconditions (a "Waits for" line, a required credential, tool or workload)
 against the corrections and against this machine, before the first dispatch. A precondition the
-user must meet goes to them as a **human step** (see `references/human-steps.md`). Frontier
-tickets that do not need it start meanwhile.
+user must meet goes to them as a **human step** (see `references/human-steps.md`). One an outside
+event settles (an upstream merge request merging) you wait for inside one turn, with an
+until-loop on its state (in Claude Code, through the Monitor tool). Frontier tickets that do not
+need it start meanwhile.
 
 A prototype gap stops the run before the first dispatch: post it as a human step and start no
 ticket. Every ticket may depend on the answer, and a run that should go unattended needs it
@@ -187,7 +189,8 @@ Finished tickets enter a merge queue: one merge at a time, in ascending ticket n
 
 Integration is mechanical, so it runs in a **fresh context**. Spawn one new integrator agent per
 ticket. Give it the integration worktree, the integrated HEAD, the ticket branch, the worker's
-hand-back, the tracker instructions, and the path of `references/integrator-brief.md` as its brief.
+hand-back verbatim, the tracker instructions, and the path of `references/integrator-brief.md` as
+its brief.
 
 When the integrator reports a failed merge or failing tests, the parent branch is still at the
 integrated HEAD. Send the failure to the original worker as its one focused follow-up.
@@ -227,7 +230,8 @@ worker.
   spec ticket. After the Finish push, add the publish state to that note (for ticket files in the
   repository: write the chosen route into the note before the push, so it goes out in that
   push), then tell the user in one
-  sentence to /clear and continue from it. A run that stops for a human step posts the same note first, since a restart loses this
+  sentence to /clear and type the skill's command (`/gman-skills:implement-spec-tickets <SPEC-ID>`, unprefixed
+  outside a Claude Code plugin install) to continue from it. A run that stops for a human step posts the same note first, since a restart loses this
   context.
 
 ## Completion
@@ -278,21 +282,26 @@ skill owns (its `references/run-record.md`):
 
 - `areas`: the area words the `verify:` lines use, in the order the spec presents them.
 - `items`: one per `verify:` line in the hand-backs, plus one `architecture` item per
-  architecture prototype row; copy a screenshot a hand-back names into `fig/` and list it.
+  architecture prototype row; list the screenshots a hand-back names (workers save them in `fig/`).
 - `decisions`: the open decisions, with options and their cost.
 - `rulingsTaken`: one per `ruled:` line in the hand-backs, plus the substitute criteria and
   corrections the run acted on; each with why and the alternative.
 - `questions`: corrections and follow-ups that need the user's answer.
 - `run`: a new `id`, round 1, the parent branch, the integrated HEAD (also as `suiteHead`, the HEAD the full
   suite passed on), the integration worktree, the
-  repository root; `mergeRequest` only when one already exists.
+  repository root; `mergeRequest` only when one already exists; `appStart`, the recipe that
+  started the app during this run (from the repository's run skill or `AGENTS.md` otherwise),
+  and `app` and `appStop` when known.
 
-Then ask the user: start `/review-spec-run <spec>` now, or skip to Finish. The review board runs
-in its own worker; when it closes, the user comes back here for Finish. They may also run
-`/review-spec-run` later.
+Then tell the user the two commands to type, since both skills are user-only
+(`disable-model-invocation`), written as this host invokes them: `/gman-skills:review-spec-run
+<SPEC-ID>` in a Claude Code plugin install, `/review-spec-run <SPEC-ID>` without the prefix
+elsewhere (`npx skills add`). The review board
+which runs in its own worker, or `/gman-skills:implement-spec-tickets <SPEC-ID> Finish` to skip
+it. After the board closes, they type the Finish command.
 
-**Complete when** the run record is written with `areas` and `run` filled, and the user chose
-review or Finish.
+**Complete when** the run record is written with `areas` and `run` filled, and the user has
+both commands.
 
 ## Finish
 
@@ -312,12 +321,13 @@ order:
    run Completion's full suite again, same variant, under its measure rules, post the result
    on the spec, and set `run.suiteHead`; the rest of the run record stays as it is.
    **Complete when** `run.suiteHead` equals the integrated HEAD and its suite passed.
-3. **Prototype cleanup.** When the spec has a `## Prototypes` section, ask the user, then
-   delete the prototype folders its `## Prototypes` lines list (`docs/prototypes/<milestone-or-spec>/<prototype>/`),
+3. **Prototype cleanup.** When the spec has a `## Prototypes` section, delete the prototype
+   folders its `## Prototypes` lines list (`docs/prototypes/<milestone-or-spec>/<prototype>/`),
    in one commit on the integrated HEAD; remove `docs/prototypes/<milestone-or-spec>/` too
    only when that leaves it empty, since other specs of the milestone may keep theirs there. Keep a
    prototype that another open spec still names, or that has behaviours this spec's Out of Scope
-   leaves to a spec not yet written. Rewrite every `## Prototypes` line on the spec, kept
+   leaves to a spec not yet written; ask the user only when it is unclear whether a folder falls
+   under these. Prototype branches stay. Rewrite every `## Prototypes` line on the spec, kept
    prototypes included, to a permanent link at `<SHA>`, the integrated HEAD before the deletion:
    GitLab
    `<repo URL>/-/tree/<SHA>/docs/prototypes/<milestone-or-spec>/<prototype>/`, GitHub
@@ -325,14 +335,13 @@ order:
    file in the repository gets the rewrite inside the deletion commit (its own commit when nothing
    is deleted), so it goes out in the one push.
    **Complete when** every listed folder not kept is gone in one commit and every
-   `## Prototypes` line is a permanent link, or the user declined.
+   `## Prototypes` line is a permanent link.
 4. **Push** (below), wait for its pipeline, and write the merge request's URL into
-   `run.mergeRequest`. A direct push (route b) lands the work itself, so ask the user to approve
-   it before pushing.
+   `run.mergeRequest`.
    **Complete when** the pipeline of the push finished and its result is posted.
-5. **Merge** (route a). Once the pipeline passed, ask the user to approve the merge. On their
+5. **Merge.** Once the pipeline passed, ask the user to approve the merge. On their
    explicit word, merge the merge request with the tool the tracker instructions name (`glab mr
-   merge`, `gh pr merge`). The merge waits for that word.
+   merge`, `gh pr merge`). The merge waits for that word. Skip after a direct push.
    **Complete when** the merge request is merged, or the user's answer is recorded.
 6. **Clean up** (below).
 
@@ -341,12 +350,11 @@ order:
 Everything goes out in one push, because each new push cancels the pipeline of the one before.
 First offer to apply the doc follow-ups from the hand-backs in a commit on the integrated HEAD.
 
-Then ask the user how the work goes out: (a) a branch and a merge request (pull request) into the
-parent branch, or (b) a direct push. Name the commits step 1 listed again. For each option, name
-every acceptance criterion it leaves unmet, for example "#154: the merge request states the
-local as-shipped run passed" stays unmet under (b).
+The work goes out as a branch and a merge request (pull request) into the parent branch; push
+straight to the parent branch only when the user asked for that.
 
 - Push with `git push origin HEAD:<branch>`. Plain `-u` would move the local branch's upstream.
+- The merge request names the commits step 1 listed.
 - The merge request states whatever its pipeline cannot prove, such as a local release-build run
   when the merge-request pipeline only builds Debug.
 - Wait for the pipeline of that push before ending the run: poll its status in an until-loop (in
