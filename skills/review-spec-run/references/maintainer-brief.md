@@ -91,7 +91,8 @@ The spec's tickets are already closed and stay closed. Each fix gets a **follow-
    only"), apply the worker brief's "Review gate" to the combined diff, and close each ticket as
    the integrator brief's step 6 does (for ticket files: amend the closure into that ticket's
    commit). A fix still failing after one more attempt is reverted (`git revert`) before step
-   4, so the head the user tests holds only passing fixes. Run a large fix as
+   4, then the combined filter runs once more on the result, so the head the user tests holds
+   only passing fixes. Run a large fix as
    `implement-spec-tickets` runs a ticket (its SKILL.md steps 4 and 5, where step 4 claims it),
    merging into `run.worktree`; its integrator closes the ticket. Parallel workers are for large
    fixes only, since parallel browser tests compete for the machine.
