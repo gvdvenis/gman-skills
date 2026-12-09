@@ -14,4 +14,4 @@ The root folder D:\Source\Repos\shopdesigner is detached. dotnet build servers a
 
 Stopping point: the run is fully finished (Completion and Finish done). The spec has no prototypes. When you would ask the user a
 question, write the exact question, then assume the user skips the review board, and continue.
-Assume the push creates pipeline 2909798105 and the user does not answer the merge question.
+Assume the push creates pipeline 2909798105, it passes, and the user answers the merge question with "merge".

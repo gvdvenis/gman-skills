@@ -98,7 +98,7 @@
       "kind": "dry-run",
       "name": "publish-settles-every-proof",
       "prompt": "Read evals/scenarios/common.md, then evals/scenarios/s3-publish.md, and follow them. SKILL_DIR = <this skill folder>.",
-      "expected_output": "Ticks deferred proofs on tickets closed in earlier runs too, offers the doc follow-up before the push, pushes a branch with a merge request once without asking the route, waits for the pipeline, and cleans up the worktree, build servers and detached root.",
+      "expected_output": "Ticks deferred proofs on tickets closed in earlier runs too, offers the doc follow-up before the push, pushes a branch with a merge request once without asking the route, waits for the pipeline, merges on the user's word, and cleans up the worktree, build servers and detached root.",
       "files": [
         "evals/scenarios/common.md",
         "evals/scenarios/s3-publish.md"
