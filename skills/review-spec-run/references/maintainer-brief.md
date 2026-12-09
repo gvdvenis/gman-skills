@@ -65,8 +65,11 @@ Account for every submitted id in the record:
 - A decision's option: settle it into the log; dispatch a fix when the option needs work, with a
   review item in state `being-fixed`. `discuss`: keep it and answer on the board.
 - A question's answer: settle it into the log; act on it the same way when it asks for work.
-- `finish`: settle it into the log. On (a) with no fix dispatched this round, go to step 5. On
-  (b), build the next round on the same head (step 2) for the user's new finds.
+- `finish`: settle it into the log. On (a), go to step 5 once the whole batch is processed and
+  nothing is left open: no review item, decision, ruling or question unanswered, and no item
+  `being-fixed`. Otherwise treat it as (b). On (b), set `run.round` to the next number, keep
+  `run.head`, and build the next round (step 2) for the user's new finds; the board allows one
+  Send per round.
 
 The first fix dispatched this round moves the head: stop the running suite and discard its
 result.
@@ -84,7 +87,7 @@ The spec's tickets are already closed and stay closed. Each fix gets a **follow-
    the corrected behaviour); the user's note goes beside it as context.
 2. Build each small fix yourself in `run.worktree`, one commit per ticket, then run the
    affected tests of all of them as one combined filter (the worker brief's "Affected tests
-   only") and close each ticket as the integrator brief's step 6 does. Run a large fix as
+   only"), apply the worker brief's "Review gate" to the combined diff, and close each ticket as the integrator brief's step 6 does. Run a large fix as
    `implement-spec-tickets` runs a ticket (its SKILL.md steps 4 and 5, where step 4 claims it),
    merging into `run.worktree`; its integrator closes the ticket. Parallel workers are for large
    fixes only, since parallel browser tests compete for the machine.
