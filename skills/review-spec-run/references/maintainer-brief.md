@@ -43,7 +43,8 @@ the user will open (local or tailnet), on the branch's current HEAD.
    for a `look` item or a UI decision, a hand-drawn SVG (`lavish-axi playbook diagram`) for an
    architecture situation, decision or question. Most items need none.
 2. When `decisions` is empty, start step 5's full suite on `run.head` in the background, unless
-   it already runs or ran on that head. Add the question `finish`: "If everything verifies and
+   it already runs or ran on that head. Add the question `finish`, unless it is still open on the
+   board: "If everything verifies and
    the suite is green", options (a) Finish, (b) another review round.
 3. Build the board and open it: `lavish-axi <run.board>` (`--reopen` only when the user
    asked for another look).
@@ -65,11 +66,11 @@ Account for every submitted id in the record:
 - A decision's option: settle it into the log; dispatch a fix when the option needs work, with a
   review item in state `being-fixed`. `discuss`: keep it and answer on the board.
 - A question's answer: settle it into the log; act on it the same way when it asks for work.
-- `finish`: settle it into the log. On (a), go to step 5 once the whole batch is processed and
-  nothing is left open: no review item, decision, ruling or question unanswered, and no item
-  `being-fixed`. Otherwise treat it as (b). On (b), set `run.round` to the next number, keep
-  `run.head`, and build the next round (step 2) for the user's new finds; the board allows one
-  Send per round.
+- `finish`: settle it into the log once the whole batch is processed. On (a) with nothing left
+  open (no review item, decision, ruling or question unanswered, no item `being-fixed`), go to
+  step 5. Otherwise, and on (b): when this batch dispatched fixes, go on through step 4 as
+  usual; when it dispatched none, set `run.round` to the next number, keep `run.head`, and
+  build the next round (step 2), since the board allows one Send per round.
 
 The first fix dispatched this round moves the head: stop the running suite and discard its
 result.
@@ -87,7 +88,10 @@ The spec's tickets are already closed and stay closed. Each fix gets a **follow-
    the corrected behaviour); the user's note goes beside it as context.
 2. Build each small fix yourself in `run.worktree`, one commit per ticket, then run the
    affected tests of all of them as one combined filter (the worker brief's "Affected tests
-   only"), apply the worker brief's "Review gate" to the combined diff, and close each ticket as the integrator brief's step 6 does. Run a large fix as
+   only"), apply the worker brief's "Review gate" to the combined diff, and close each ticket as
+   the integrator brief's step 6 does (for ticket files: amend the closure into that ticket's
+   commit). A fix still failing after one more attempt is reverted (`git revert`) before step
+   4, so the head the user tests holds only passing fixes. Run a large fix as
    `implement-spec-tickets` runs a ticket (its SKILL.md steps 4 and 5, where step 4 claims it),
    merging into `run.worktree`; its integrator closes the ticket. Parallel workers are for large
    fixes only, since parallel browser tests compete for the machine.
@@ -116,7 +120,7 @@ back to step 2.
 Fix rounds run affected tests only; the full suite runs once per head the user can finish on.
 Step 2 starts Completion's full suite of `implement-spec-tickets` on that head, in the same
 variant, writing its exit code to a file (the worker brief's "Wait inside the turn"). After (a),
-wait for it and apply Completion's measure rules (failing tests rerun twice, a flaky one becomes
+when `run.suiteHead` already equals `run.head`, that recorded pass stands. Otherwise wait for it and apply Completion's measure rules (failing tests rerun twice, a flaky one becomes
 a follow-up, a repeating failure bisected over the review's merges).
 
 - **Failures**: each becomes a To review item, fixed by a follow-up ticket as in step 3; then
@@ -128,7 +132,8 @@ a follow-up, a repeating failure bisected over the review's merges).
 ## Close
 
 After a green final check, build the board one last time, then
-`lavish-axi reply <run.board> --agent-reply "Review closed: type /gman-skills:implement-spec-tickets <SPEC-ID> Finish"`.
+`lavish-axi reply <run.board> --agent-reply "Review closed: type /gman-skills:implement-spec-tickets <SPEC-ID> Finish"`
+(without the `gman-skills:` prefix outside a Claude Code plugin install).
 As a Firstmate maintainer, retire the listener (`bin/fm-procevent-lavish.sh retire <run.board>`)
 and settle every notification it sent after the close.
 Leave the app running and the branch unpushed for `implement-spec-tickets` Finish. Report back

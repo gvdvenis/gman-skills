@@ -41,4 +41,5 @@ its instructions. Record the choice in `run.maintainer` (`firstmate` or `agent`)
 
 In two lines: who maintains the board and that it opens in Lavish once the app is up. When a
 background maintainer returns a question, ask the user and send the answer back to it with
-SendMessage. When the board closes, the user types `/gman-skills:implement-spec-tickets <SPEC-ID> Finish`.
+SendMessage. When the board closes, the user types `/gman-skills:implement-spec-tickets <SPEC-ID> Finish` (`/implement-spec-tickets`
+without the plugin prefix outside Claude Code's plugin install).

@@ -230,7 +230,8 @@ worker.
   spec ticket. After the Finish push, add the publish state to that note (for ticket files in the
   repository: write the chosen route into the note before the push, so it goes out in that
   push), then tell the user in one
-  sentence to /clear and type `/gman-skills:implement-spec-tickets <SPEC-ID>` to continue from it. A run that stops for a human step posts the same note first, since a restart loses this
+  sentence to /clear and type the skill's command (`/gman-skills:implement-spec-tickets <SPEC-ID>`, unprefixed
+  outside a Claude Code plugin install) to continue from it. A run that stops for a human step posts the same note first, since a restart loses this
   context.
 
 ## Completion
@@ -293,7 +294,9 @@ skill owns (its `references/run-record.md`):
   and `app` and `appStop` when known.
 
 Then tell the user the two commands to type, since both skills are user-only
-(`disable-model-invocation`): `/gman-skills:review-spec-run <SPEC-ID>` for the review board,
+(`disable-model-invocation`), written as this host invokes them: `/gman-skills:review-spec-run
+<SPEC-ID>` in a Claude Code plugin install, `/review-spec-run <SPEC-ID>` without the prefix
+elsewhere (`npx skills add`). The review board
 which runs in its own worker, or `/gman-skills:implement-spec-tickets <SPEC-ID> Finish` to skip
 it. After the board closes, they type the Finish command.
 
