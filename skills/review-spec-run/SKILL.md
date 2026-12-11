@@ -25,21 +25,24 @@ repository folder's name (schema: [references/run-record.md](references/run-reco
 
 ## 2. Hand the board to a maintainer
 
-Firstmate first. Find its home the way the `vsreview` skill does (its `scripts/open.sh`,
-`find_fm_home`). When `bin/fm-inbox.sh ready` there reports `"can_receive":true`, send one note:
+Launch one background general-purpose agent as the maintainer, with the repository root, the
+absolute path of `references/maintainer-brief.md` as its instructions and the absolute path of
+the run record. Set `run.maintainer: "agent"`.
+
+Only when the user explicitly asks for Firstmate: find its home the way the `vsreview` skill
+does (its `scripts/open.sh`, `find_fm_home`); when `bin/fm-inbox.sh ready` there reports
+`"can_receive":true`, set `run.maintainer: "firstmate"` and send one note instead of the agent (when it cannot receive, launch the agent and say why):
 
 ```text
 bin/fm-inbox.sh note -- "Maintain the review board for spec <SPEC-ID> in <repo root>: follow <abs path>/references/maintainer-brief.md with run record <abs path to run-record.json>."
 ```
 
-Otherwise launch one background general-purpose agent with the same three paths and the brief as
-its instructions. Record the choice in `run.maintainer` (`firstmate` or `agent`).
-
-**Complete when** the note is accepted or the agent is running, and `run.maintainer` is set.
+**Complete when** the agent is running or the note is accepted, and `run.maintainer` is set.
 
 ## 3. Tell the user
 
 In two lines: who maintains the board and that it opens in Lavish once the app is up. When a
-background maintainer returns a question, ask the user and send the answer back to it with
-SendMessage. When the board closes, the user types `/gman-skills:implement-spec-tickets <SPEC-ID> Finish` (`/implement-spec-tickets`
+background maintainer returns a question, ask the user and send its answer back to that same
+agent. When this session ends mid-review, the user types `/review-spec-run <SPEC-ID>` again: a new
+maintainer continues from the run record and the open board. When the board closes, the user types `/gman-skills:implement-spec-tickets <SPEC-ID> Finish` (`/implement-spec-tickets`
 without the plugin prefix outside Claude Code's plugin install).
