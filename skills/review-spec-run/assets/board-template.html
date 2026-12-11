@@ -46,6 +46,11 @@ button{font:inherit;padding:.45rem .9rem;border-radius:.35rem;border:1px solid #
 button:disabled{opacity:.6;cursor:default}
 button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
 #count,#state{color:var(--muted)}
+.cnt{font:400 .85rem system-ui;color:var(--muted);text-transform:none;letter-spacing:0;margin-left:.4rem}
+h2 .bulk{float:right;font-size:.85rem;padding:.25rem .7rem}
+.b-proved{background:#e6ebef;color:var(--ok)}.card.review.proved{border-left-color:var(--line)}
+.find{margin:.6rem 0 1rem}.find label{display:block;font-size:.9rem}.find textarea{display:block;width:100%;margin-top:.3rem;font:inherit;padding:.3rem .5rem;border:1px solid #8a9aa5;border-radius:.35rem}
+.find.answered{outline:2px solid var(--ok);outline-offset:2px}
 details.fold{margin:.8rem 0;border:2px solid var(--ink);border-radius:.5rem;background:#fff}
 details.fold>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center;padding:.75rem 1rem;background:var(--ink);color:#fff;border-radius:.35rem}
 details.fold>summary::-webkit-details-marker{display:none}
@@ -75,7 +80,7 @@ ul.log{background:#fff;border:1px solid var(--line);border-radius:.5rem;padding:
 <main>
 <p class="tk" id="tk"></p>
 <h1 id="h1"></h1>
-<p class="lead">Try each item in the app and mark it, rule on the open decisions, then press <b>Send my answers</b>. Answered items stay here until the next round is built; settled ones then move to the log at the bottom.</p>
+<p class="lead">Try each item in the app and mark it, rule on the open decisions, add anything else you notice as a finding, then press <b>Send my answers</b>. Answered items stay here until the next round is built; settled ones then move to the log at the bottom.</p>
 <div class="stats" id="stats"></div>
 <h2>The test app</h2>
 <div class="card" id="app"></div>
@@ -86,7 +91,7 @@ ul.log{background:#fff;border:1px solid var(--line);border-radius:.5rem;padding:
 <script>
 const R = JSON.parse(document.getElementById('run-record').textContent);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const pick = (id, label, choices) => '<div class="pick" data-id="' + id + '" data-label="' + esc(label) + '">' + choices.map(([v, l]) => '<label><input type="radio" name="' + id + '" value="' + v + '"> ' + esc(l) + '</label>').join('') + '<input type="text" name="' + id + '-note" placeholder="Note (optional)" aria-label="' + id + ' note"></div>';
+const pick = (id, label, choices, rec) => '<div class="pick" data-id="' + id + '" data-label="' + esc(label) + '"' + (rec ? ' data-rec="' + esc(rec) + '"' : '') + '>' + choices.map(([v, l]) => '<label><input type="radio" name="' + id + '" value="' + v + '"> ' + esc(l) + '</label>').join('') + '<input type="text" name="' + id + '-note" placeholder="Note (optional)" aria-label="' + id + ' note"></div>';
 const head = (id, title, badges, tk) => '<div class="head"><span class="id">' + id + '</span><h4>' + esc(title) + '</h4>' + badges + '<span class="tk">' + esc(tk) + '</span><span class="badge b-ans" hidden>answered</span></div>';
 const FIG = JSON.parse(document.getElementById('figs').textContent);
 const figs = o => o.figures ? '<div class="figs">' + o.figures.map(f => '<figure>' + (f.file.endsWith('.svg') ? FIG[f.file] : '<img src="' + FIG[f.file] + '" alt="' + esc(f.caption) + '" loading="lazy">') + '<figcaption>' + esc(f.caption) + '</figcaption></figure>').join('') + '</div>' : '';
@@ -105,45 +110,70 @@ const reviewCard = i => {
     '<div class="steps"><b>Click:</b> ' + esc(i.steps) + '</div>' + figs(i) + (i.stateNote ? '<div class="note">' + esc(i.stateNote) + '</div>' : '') +
     (st === 'fixing' ? '' : pick(i.id, i.title, [['verify', 'verified'], ['change', 'change']])) + '</article>';
 };
+// A proved item is asserted by a test: listed for reference, nothing to answer.
+const isProved = i => Array.isArray(i.proved) && i.proved.length > 0 && i.state !== 'being-fixed';
+const provedCard = i => '<article class="card review proved" id="' + i.id + '">' + head(i.id, i.title, '<span class="badge b-proved">checked by tests</span>' + (i.fixedIn ? '<span class="badge b-fixed">fixed in round ' + i.fixedIn + '</span>' : ''), i.ticket) +
+  (i.steps ? '<div class="steps"><b>Click:</b> ' + esc(i.steps) + '</div>' : '') + '<div class="steps"><b>Tests:</b> ' + i.proved.map(n => '<code>' + esc(n) + '</code>').join(', ') + '</div>' + figs(i) + '</article>';
+let findings = 0;
+const findBox = area => '<div class="find" id="finding-' + (++findings) + '" data-id="finding-' + findings + '" data-area="' + esc(area) + '"><label><b>Add a finding' + (area ? ' about ' + esc(area) : '') + '</b><textarea rows="2" placeholder="Something you noticed that is not on this board" aria-label="Finding ' + esc(area || 'general') + '"></textarea></label></div>';
+const cnt = '<span class="cnt"></span>';
+const bulk = label => '<button type="button" class="bulk">' + label + '</button>';
 const app = R.items.filter(i => i.kind !== 'architecture'), arch = R.items.filter(i => i.kind === 'architecture');
-const toVerify = R.items.filter(i => i.state !== 'being-fixed').length;
+const toVerify = R.items.filter(i => i.state !== 'being-fixed' && !isProved(i)).length, provedN = R.items.filter(isProved).length;
+const area = (name, l) => '<div class="area" data-scope><h3>' + esc(name) + ' ' + cnt + '</h3>' + l.filter(i => !isProved(i)).map(reviewCard).join('') +
+  (l.some(isProved) ? fold('Checked by tests (' + l.filter(isProved).length + ')', 'Each is asserted by an automated test the workers wrote; nothing to verify. Collapsed by default.', l.filter(isProved).map(provedCard).join('')) : '') + findBox(name) + '</div>';
 const out = [];
-out.push('<h2 id="review">To review</h2><div class="legend"><span><span class="badge b-verify">to verify</span> new in this run</span><span><span class="badge b-fixed">fixed in round N</span> check the fix</span><span><span class="badge b-fixing">being fixed</span> you pressed change; back next round</span><span><span class="badge b-ans">answered</span> sent, stays until the next round</span></div>');
-for (const a of R.areas) { const l = app.filter(i => i.area === a); if (l.length) out.push('<h3>' + esc(a) + '</h3>' + l.map(reviewCard).join('')); }
+out.push('<section data-scope id="review"><h2>To review ' + cnt + '</h2><div class="legend"><span><span class="badge b-verify">to verify</span> new in this run</span><span><span class="badge b-fixed">fixed in round N</span> check the fix</span><span><span class="badge b-fixing">being fixed</span> you pressed change; back next round</span><span><span class="badge b-proved">checked by tests</span> asserted by a test, collapsed per area</span><span><span class="badge b-ans">answered</span> sent, stays until the next round</span></div>');
+for (const a of R.areas) out.push(area(a, app.filter(i => i.area === a)));
 const other = app.filter(i => !R.areas.includes(i.area));
-if (other.length) out.push('<h3>Other</h3>' + other.map(reviewCard).join(''));
+if (other.length) out.push(area('Other', other));
+out.push('<div class="area"><h3>Anything else</h3>' + findBox('') + '</div>');
 if (arch.length) out.push(fold('Under the hood: ' + arch.length + ' architecture items', 'Nothing to see in the app; read and Verify or Change. Collapsed by default.', arch.map(reviewCard).join('')));
+out.push('</section>');
 
-out.push('<h2 id="decide">Your ruling needed</h2>' + R.decisions.map(d => '<article class="card open" id="' + d.id + '">' + head(d.id, d.title, '<span class="badge b-open">needs ruling</span>', d.ticket) +
+out.push('<section data-scope id="decide"><h2>Your ruling needed ' + cnt + (R.decisions.some(d => d.recommended) ? bulk('Pick all recommended') : '') + '</h2>' + R.decisions.map(d => '<article class="card open" id="' + d.id + '">' + head(d.id, d.title, '<span class="badge b-open">needs ruling</span>', d.ticket) +
   '<dl><dt>What is built</dt><dd>' + esc(d.whatIsBuilt) + '</dd></dl><table class="opts"><tbody>' + d.options.map(o => '<tr><td><b>' + o.key + '</b></td><td><b>' + esc(o.label) + '</b><br>' + esc(o.cost) + '</td></tr>').join('') + '</tbody></table>' + figs(d) +
   '<div class="rec"><b>Recommendation:</b> ' + esc(d.recommendation) + '</div><div class="steps"><b>See it:</b> ' + esc(d.steps) + '</div>' +
-  pick(d.id, d.title, [...d.options.map(o => [o.key, o.key]), ['discuss', 'discuss']]) + '</article>').join(''));
+  pick(d.id, d.title, [...d.options.map(o => [o.key, o.key]), ['discuss', 'discuss']], d.recommended) + '</article>').join('') + '</section>');
 
-out.push('<h2 id="taken">Rulings made during the run</h2>' + fold(R.rulingsTaken.length + ' rulings made during the run', 'Already built in. Agree to keep, Wrong to change; ' + R.rulingsTaken.filter(t => /^change|^must|follow-up|own ticket/i.test(t.recommendation)).length + ' are recommended to change. Collapsed by default.', R.rulingsTaken.map(t => {
-  const ch = /^change|^must|follow-up|own ticket/i.test(t.recommendation);
-  return '<article class="card taken' + (ch ? ' change' : '') + '" id="' + t.id + '">' + head(t.id, t.title, '<span class="badge ' + (ch ? 'b-change">recommend change' : 'b-keep">recommend keep') + '</span>', t.ticket) +
+const recChange = t => /^change|^must|follow-up|own ticket/i.test(t.recommendation);
+const ruling = t => {
+  const ch = recChange(t);
+  return '<article class="card taken' + (ch || t.deviates ? ' change' : '') + '" id="' + t.id + '">' + head(t.id, t.title, '<span class="badge ' + (ch ? 'b-change">recommend change' : 'b-keep">recommend keep') + '</span>' + (t.deviates ? '<span class="badge b-change">differs from prototype/spec</span>' : ''), t.ticket) +
     '<dl><dt>Why</dt><dd>' + esc(t.why) + '</dd><dt>Alternative</dt><dd>' + esc(t.alternative) + '</dd><dt>Recommendation</dt><dd>' + esc(t.recommendation) + '</dd></dl>' + figs(t) +
-    (t.steps ? '<div class="steps"><b>See it:</b> ' + esc(t.steps) + '</div>' : '') + pick(t.id, t.title, [['agree', 'agree'], ['wrong', 'wrong']]) + '</article>';
-}).join('')));
+    (t.steps ? '<div class="steps"><b>See it:</b> ' + esc(t.steps) + '</div>' : '') + pick(t.id, t.title, [['agree', 'agree'], ['wrong', 'wrong']], 'agree') + '</article>';
+};
+const shown = R.rulingsTaken.filter(t => recChange(t) || t.deviates), kept = R.rulingsTaken.filter(t => !(recChange(t) || t.deviates));
+out.push('<section data-scope id="taken"><h2>Rulings made during the run ' + cnt + (R.rulingsTaken.length ? bulk('Agree to all') : '') + '</h2>' + shown.map(ruling).join('') +
+  (kept.length ? fold(kept.length + ' more rulings, recommended to keep', 'Already built in and in line with the prototype and spec. Agree to keep, Wrong to change; Agree to all covers these too. Collapsed by default.', kept.map(ruling).join('')) : '') + '</section>');
 
-out.push('<h2 id="questions">Questions</h2>' + R.questions.map(q => '<article class="card qcard" id="' + q.id + '">' + head(q.id, q.text, '', q.source) + figs(q) +
-  (q.options ? '<table class="opts"><tbody>' + q.options.map(o => '<tr><td><b>' + esc(o.key) + '</b></td><td><b>' + esc(o.label) + '</b>' + (o.cost ? '<br>' + esc(o.cost) : '') + '</td></tr>').join('') + '</tbody></table>' + pick(q.id, q.text, q.options.map(o => [o.key, o.key]))
-   : '<div class="pick" data-id="' + q.id + '" data-label="' + esc(q.text) + '"><textarea name="' + q.id + '-note" rows="2" placeholder="Your answer" aria-label="' + q.id + ' answer"></textarea></div>') + '</article>').join(''));
+out.push('<section data-scope id="questions"><h2>Questions ' + cnt + (R.questions.some(q => q.options && q.recommended) ? bulk('Pick all recommended') : '') + '</h2>' + R.questions.map(q => '<article class="card qcard" id="' + q.id + '">' + head(q.id, q.text, '', q.source) + figs(q) +
+  (q.options ? '<table class="opts"><tbody>' + q.options.map(o => '<tr><td><b>' + esc(o.key) + '</b></td><td><b>' + esc(o.label) + '</b>' + (o.cost ? '<br>' + esc(o.cost) : '') + '</td></tr>').join('') + '</tbody></table>' + pick(q.id, q.text, q.options.map(o => [o.key, o.key]), q.recommended)
+   : '<div class="pick" data-id="' + q.id + '" data-label="' + esc(q.text) + '"><textarea name="' + q.id + '-note" rows="2" placeholder="Your answer" aria-label="' + q.id + ' answer"></textarea></div>') + '</article>').join('') + '</section>');
 
 out.push('<h2 id="log">Log</h2><p class="tk">One line per settled item, newest first. Settled items leave the sections above when the next round is built.</p><ul class="log">' +
   R.log.map(l => '<li><b>' + esc(l.id) + '</b> ' + esc(l.outcome) + ' <span class="tk">· ' + esc(l.at) + ' · ' + esc(l.source) + '</span>' + (l.figures ? ' <details class="lf"><summary>show drawing</summary>' + figs(l) + '</details>' : '') + '</li>').join('') + '</ul>');
 document.getElementById('body').innerHTML = out.join('');
-document.getElementById('stats').innerHTML = [['review', toVerify, 'to review'], ['decide', R.decisions.length, 'need your ruling'], ['taken', R.rulingsTaken.length, 'rulings made'], ['questions', R.questions.length, 'questions'], ['log', R.log.length, 'settled (log)']]
+document.getElementById('stats').innerHTML = [['review', toVerify, 'to review'], ['review', provedN, 'checked by tests'], ['decide', R.decisions.length, 'need your ruling'], ['taken', R.rulingsTaken.length, 'rulings made'], ['questions', R.questions.length, 'questions'], ['log', R.log.length, 'settled (log)']]
   .map(([k, n, l]) => '<a class="stat" href="#' + k + '"><b>' + n + '</b>' + l + '</a>').join('');
 
 const total = document.querySelectorAll('.pick').length;
 const answers = () => [...document.querySelectorAll('.pick')].map(p => {
   const sel = p.querySelector('input[type=radio]:checked'), note = p.querySelector('input[type=text], textarea').value.trim();
   return { id: p.dataset.id, label: p.dataset.label, answer: sel ? sel.value : (note ? 'note' : null), note };
-}).filter(a => a.answer);
-const update = () => { const a = answers(); document.getElementById('count').textContent = a.length + ' of ' + total + ' answered';
-  document.querySelectorAll('details.fold').forEach(d => { const ids = [...d.querySelectorAll('.pick')].map(p => p.dataset.id); d.querySelector('.fc').textContent = a.filter(x => ids.includes(x.id)).length + ' of ' + ids.length + ' answered'; }); };
+}).filter(a => a.answer).concat([...document.querySelectorAll('.find')].map(f => ({ id: f.dataset.id, label: 'Finding: ' + (f.dataset.area || 'general'), answer: 'finding', area: f.dataset.area, note: f.querySelector('textarea').value.trim() })).filter(a => a.note));
+const update = () => { const a = answers(), done = new Set(a.map(x => x.id)), nf = a.filter(x => x.answer === 'finding').length;
+  document.getElementById('count').textContent = (a.length - nf) + ' of ' + total + ' answered' + (nf ? ' · ' + nf + (nf > 1 ? ' findings' : ' finding') : '');
+  document.querySelectorAll('[data-scope]').forEach(s => { const ids = [...s.querySelectorAll('.pick')].map(p => p.dataset.id), c = s.querySelector(':scope > h2 > .cnt, :scope > h3 > .cnt');
+    if (c) c.textContent = ids.length ? ids.filter(id => !done.has(id)).length + ' of ' + ids.length + ' open' : ''; });
+  document.querySelectorAll('details.fold').forEach(d => { const ids = [...d.querySelectorAll('.pick')].map(p => p.dataset.id); d.querySelector('.fc').textContent = ids.length ? ids.filter(id => done.has(id)).length + ' of ' + ids.length + ' answered' : ''; }); };
 document.addEventListener('change', update); document.addEventListener('input', update); update();
+// Bulk buttons fill only unanswered entries of their section with its recommended answer.
+document.querySelectorAll('button.bulk').forEach(b => b.addEventListener('click', () => {
+  const done = new Set(answers().map(x => x.id));
+  b.closest('section').querySelectorAll('.pick[data-rec]').forEach(p => { if (!done.has(p.dataset.id)) { const r = p.querySelector('input[type=radio][value="' + CSS.escape(p.dataset.rec) + '"]'); if (r) r.checked = true; } });
+  update();
+}));
 const state = document.getElementById('state');
 const send = document.getElementById('send'), sentKey = ['review-sent', run.repo, run.id, run.spec, run.round].join('|');
 // Send works once per round; the maintainer's rebuild for the next round enables it again.
@@ -154,15 +184,15 @@ send.addEventListener('click', () => {
   const items = answers();
   if (!items.length) { state.textContent = 'Nothing answered yet.'; return; }
   if (!window.lavish) { state.textContent = 'Not running in Lavish: use Copy all answers.'; return; }
-  window.lavish.queuePrompt('Round ' + run.round + ' answers for spec #' + run.spec + '. Act on every submitted ID and account for each one: review items verify/change (change = being fixed), decisions option letter, rulings agree/wrong, questions option letter or free text. Settled items move to the log when the next round is built.',
+  window.lavish.queuePrompt('Round ' + run.round + ' answers for spec #' + run.spec + '. Act on every submitted ID and account for each one: review items verify/change (change = being fixed), decisions option letter, rulings agree/wrong, questions option letter or free text, finding (a finding of the user, with its area): make each a review item, and a fix when it asks for one. Settled items move to the log when the next round is built.',
     { tag: 'tracked-batch', text: 'Round ' + run.round + ': ' + items.length + ' answers', element: document.getElementById('send'), queueKey: 'round-' + run.round, data: { round: run.round, items } });
   window.lavish.sendQueuedPrompts();
-  for (const a of items) { const c = document.getElementById(a.id); c.classList.add('answered'); c.querySelector('.b-ans').hidden = false; }
+  for (const a of items) { const c = document.getElementById(a.id); c.classList.add('answered'); const b = c.querySelector('.b-ans'); if (b) b.hidden = false; }
   markSent(); try { localStorage.setItem(sentKey, '1'); } catch {}
   state.textContent = 'Sent ' + items.length + ' answers. They stay here, marked answered, until the next round.';
 });
 document.getElementById('copy').addEventListener('click', async () => {
-  const text = answers().map(a => a.id + ': ' + a.answer + (a.note && a.answer !== 'note' ? ' (' + a.note + ')' : a.answer === 'note' ? ' ' + a.note : '')).join('\n');
+  const text = answers().map(a => a.answer === 'finding' ? 'finding (' + (a.area || 'general') + '): ' + a.note : a.id + ': ' + a.answer + (a.note && a.answer !== 'note' ? ' (' + a.note + ')' : a.answer === 'note' ? ' ' + a.note : '')).join('\n');
   try { await navigator.clipboard.writeText(text); state.textContent = 'Answers copied.'; } catch { state.textContent = 'Clipboard unavailable.'; }
 });
 </script>

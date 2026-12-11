@@ -62,7 +62,7 @@ integration worktree belong to the integrator.
 
 ## Hand-back
 
-At most 30 lines, plus the `verify:` and `ruled:` lines:
+At most 30 lines, plus the `proved:`, `look:` and `ruled:` lines:
 
 ```text
 state: ready-to-integrate | blocked | failed
@@ -72,7 +72,8 @@ tests: <the exact command, filter string included, that reruns these tests> - <p
 review: done | skipped (<reason>)
 criteria:
   - <criterion>: met | not met | blocked | deferred proof (<run that proves it>) - <one line of evidence>
-verify: none | <kind> | <area> | <template and clicks> | <expected result>
+proved: none | <area> | <what the user would see> | <test name(s)>
+look: none | <area> | <template and clicks> | <what to see>
 prototype: none | <row>: matches | differs (<how>) - <evidence: test, screenshot pair paths, diff>
 ruled: none | <what you decided> | <options considered> | <why>
 corrections: <facts in the ticket or spec that turned out wrong>
@@ -80,9 +81,15 @@ follow-ups: <docs or glossary text the change made stale, or that the spec asks 
 blockers: <none | what and why>
 ```
 
-Write one `verify:` line per behaviour the user can see in the running app; `kind` is
-`behaviour` or `look`, `area` a short feature word (`drag`, `popup`). Write `verify: none` when
-nothing is visible. Write one `ruled:` line per decision you took yourself where the ticket and
+Every behaviour the user can see in the running app gets one line, with `area` a short feature
+word (`drag`, `popup`):
+
+- `proved:` when an automated test asserts it. Capture each check you can in a test (a browser
+  test for what happens on the page) and name the tests; they run in your `tests:` command.
+- `look:` for what only a person can judge: look and feel, visual quality, motion, wording,
+  docs.
+
+Write `proved: none` or `look: none` when a kind has nothing. Write one `ruled:` line per decision you took yourself where the ticket and
 spec left a choice open; `ruled: none` when there was none. The review board is built from these
 lines.
 
