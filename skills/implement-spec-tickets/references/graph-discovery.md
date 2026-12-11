@@ -3,7 +3,7 @@
 Brief for the graph-discovery subagent. You do tracker research only and return a compact graph.
 You edit no code, change no ticket, create no worktree and launch no implementation agent.
 
-You receive the spec reference, the repository root and the repository's issue-tracker
+You receive the spec reference, the repository root, the ticket folder and the repository's issue-tracker
 instructions (normally `docs/agents/issue-tracker.md`). Every tracker operation below goes
 through the CLI or file layout those instructions describe.
 
@@ -51,8 +51,8 @@ Also return:
 
 - A node table: ticket ID, title, state, URL or path, acceptance criteria, blockers.
 - The paths of the ticket files you wrote: every ticket's full body and comments, one file per
-  included ticket, in a temporary folder outside the repository (the session's scratchpad folder
-  when it has one). Excluded tickets get no file. Bodies then reach workers without passing through the orchestrator's
+  included ticket, in the ticket folder you were given, which lies outside the repository and
+  its worktree folder. Excluded tickets get no file. Bodies then reach workers without passing through the orchestrator's
   context.
 - The **corrections**: every fact in a ticket body or comment that contradicts the spec's text,
   with its source and the spec text it replaces. Closed blockers are the usual source: a spec

@@ -72,7 +72,10 @@ username and integration worktree are known.
 
 Launch one graph-discovery subagent and wait for its result before step 3. The orchestrator
 reads no ticket and researches no package feed or host itself; graph discovery covers both. Give it the spec reference, the repository root,
-the tracker instructions, and the path of `references/graph-discovery.md` as its brief. It
+the tracker instructions, the **ticket folder** and the path of `references/graph-discovery.md` as its brief.
+The ticket folder is outside the repository and its worktree folder: `tickets/` in the session's
+scratchpad folder when the harness gives one, else `~/.gman-skills/runs/<repo-name>/<SPEC-ID>/tickets/`
+(`<repo-name>`: the repository folder's name). It
 returns the dependency map, the waves, a node table, the paths of the ticket files it wrote, and
 the **corrections**: facts in tickets that contradict the spec. For a spec with
 prototypes (see the brief) it also returns each ticket's **prototype rows** and any **prototype gaps**:
@@ -240,7 +243,8 @@ Continue until every child ticket is either verified merged and closed or was al
 the run. Run the full suite once on the final integrated HEAD (when the repository has none, say so in
 the final report), in the strictest variant any
 acceptance criterion names (for example a release or as-shipped build; a stricter variant usually
-covers the plain one).
+covers the plain one). Hold the machine's full-suite lock while it runs:
+`references/full-suite-lock.md`.
 
 When the machine kills the suite (out of memory, not a failing test), stop the build servers
 (.NET: `dotnet build-server shutdown`) and rerun it once in a fresh agent. Killed again: post
@@ -280,15 +284,16 @@ Write the run record to `~/.gman-skills/runs/<repo-name>/<SPEC-ID>/run-record.js
 repository; `<repo-name>` is the repository folder's name), in the schema the `review-spec-run`
 skill owns (its `references/run-record.md`):
 
-- `areas`: the area words the `verify:` lines use, in the order the spec presents them.
-- `items`: one per `verify:` line in the hand-backs, plus one `architecture` item per
-  architecture prototype row; list the screenshots a hand-back names (workers save them in `fig/`).
-- `decisions`: the open decisions, with options and their cost.
+- `areas`: the area words the `proved:` and `look:` lines use, in the order the spec presents them.
+- `items`: one per `proved:` line in the hand-backs (with `proved` set to its test names), one
+  `look` item per `look:` line, plus one `architecture` item per architecture prototype row;
+  list the screenshots a hand-back names (workers save them in `fig/`).
+- `decisions`: the open decisions, with options, their cost and the recommended option's key.
 - `rulingsTaken`: one per `ruled:` line in the hand-backs, plus the substitute criteria and
   corrections the run acted on; each with why and the alternative.
 - `questions`: corrections and follow-ups that need the user's answer.
 - `run`: a new `id`, round 1, the parent branch, the integrated HEAD (also as `suiteHead`, the HEAD the full
-  suite passed on), the integration worktree, the
+  suite passed on, and `suiteMinutes`, how long it took), the integration worktree, the
   repository root; `mergeRequest` only when one already exists; `appStart`, the recipe that
   started the app during this run (from the repository's run skill or `AGENTS.md` otherwise),
   and `app` and `appStop` when known.
@@ -319,7 +324,8 @@ order:
    `run.suiteHead`; a skipped review leaves Completion's. When `run.suiteHead` equals the
    integrated HEAD, go on. Only when they differ (something merged after the board closed),
    run Completion's full suite again, same variant, under its measure rules, post the result
-   on the spec, and set `run.suiteHead`; the rest of the run record stays as it is.
+   on the spec, and set `run.suiteHead`; the rest of the run record stays as it is. Hold the
+   full-suite lock while it runs (`references/full-suite-lock.md`).
    **Complete when** `run.suiteHead` equals the integrated HEAD and its suite passed.
 3. **Prototype cleanup.** When the spec has a `## Prototypes` section, delete the prototype
    folders its `## Prototypes` lines list (`docs/prototypes/<milestone-or-spec>/<prototype>/`),

@@ -146,7 +146,8 @@
         "Waits for the 9-minute test run in the foreground (e.g. an until-loop / blocking wait), not by ending the turn while the background command runs.",
         "Does not end any turn while one of its own background commands is still running.",
         "Runs affected tests only (filtered), not the full suite.",
-        "Hand-back follows the brief's format."
+        "Hand-back follows the brief's format.",
+        "The hand-back has `proved:` and `look:` lines (no `verify:` line); with nothing visible in the app both say `none`."
       ]
     },
     {
