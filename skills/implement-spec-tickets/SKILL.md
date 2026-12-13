@@ -360,7 +360,9 @@ order:
    **Complete when** the merge request is merged (or the direct push landed) and the parent
    branch's pipeline on that commit passed, or that pipeline's failure is posted on the spec and
    told to the user. When the CI runs no pipeline on the parent branch (none appears within a
-   few minutes of the merge), say so in the spec note and go on.
+   few minutes of the merge), say so in the spec note and go on. For ticket files in the
+   repository, record these after-merge results in the run record's `log` and tell the user
+   instead, since nothing is pushed after the merge.
 6. **Clean up** (below).
 7. **Close the spec.** Follow the tracker instructions' steps for a spec whose work merged:
    closing note and close, milestone progress, closing the milestone when this was its spec.
