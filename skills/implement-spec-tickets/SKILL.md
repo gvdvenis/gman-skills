@@ -357,11 +357,14 @@ order:
    merge`, `gh pr merge`). The merge waits for that word. Skip the approval after a direct push.
    Then wait for the parent branch's pipeline on the merge commit (or on the direct push): it
    can run jobs the merge-request pipeline skips, such as a release or as-shipped build.
-   **Complete when** the merge request is merged and the parent branch's pipeline on its merge
-   commit passed, or that pipeline's failure is posted on the spec and told to the user.
+   **Complete when** the merge request is merged (or the direct push landed) and the parent
+   branch's pipeline on that commit passed, or that pipeline's failure is posted on the spec and
+   told to the user.
 6. **Clean up** (below).
 7. **Close the spec.** Follow the tracker instructions' steps for a spec whose work merged:
    closing note and close, milestone progress, closing the milestone when this was its spec.
+   For ticket files in the repository, make these edits in a commit on the integrated HEAD
+   before step 4's push, so they go out in that one push; here, only check they landed.
    **Complete when** each step the tracker instructions name for a merged spec is done.
 
 ### Push

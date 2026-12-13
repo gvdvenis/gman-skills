@@ -36,7 +36,10 @@ Keep the answer in `run.appStart`.
 Start the app in a **review copy**, never in the integration worktree: the user's clicks on the
 page can write files (saves, uploads, generated assets), and those must stay out of the branch.
 Create it with `git -C <run.repo> worktree add --detach <worktree-folder>/review-<SPEC-ID> <run.head>`
-and keep its path in `run.appWorktree`. Copy the gitignored local settings the app needs (such
+and keep its path in `run.appWorktree`. When a restarted maintainer finds `run.appWorktree`
+already there, reuse it when it is at `run.head` and `run.app` answers; otherwise stop the
+app, remove the copy (`git -C <run.repo> worktree remove --force <run.appWorktree>`) and create
+it again. Copy the gitignored local settings the app needs (such
 as `appsettings.Development.json`) from the main checkout (`run.repo`) into the review copy,
 install its packages there as the run recipe needs, start the app, then fill `run.app`,
 `run.appStart` and `run.appStop`.
