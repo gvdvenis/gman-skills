@@ -26,6 +26,10 @@ integration worktree belong to the integrator.
   then to a grep for the changed names. Run them as one filtered command (for example
   `dotnet test --filter "FullyQualifiedName~A|FullyQualifiedName~B"`). After a fix, rerun only
   what failed, then the whole filter once before committing.
+- **Guard tests in every filter.** Some repositories have tests that check the test set itself,
+  such as a list every new test must be added to (for example `TrustedSuiteTests`). Find them
+  in the repository's test docs or by name, and add them to your filter whenever you add or
+  rename a test.
 - **No tests for the change?** Report `tests: none` and check each acceptance criterion directly,
   for example with a grep.
 - **No full suite.** The orchestrator runs it once per spec, at completion. Parallel full runs

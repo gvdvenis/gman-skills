@@ -26,7 +26,7 @@ Copy this checklist into the first status message and tick lines as they finish:
 - [ ] Completion: full suite passed on the final integrated HEAD
 - [ ] Run record written; review started or skipped
 - [ ] Finish: app and maintainer stopped, suite's HEAD checked, prototypes cleaned up and linked, pushed, pipeline
-      checked, merge approved and done, cleaned up
+      checked, merge approved and done, parent pipeline passed, cleaned up, spec closed
 
 After every merge in step 5, go back to step 3: recompute the frontier and dispatch it. Move to
 Completion only when no ticket is pending, implementing or integrating.
@@ -317,12 +317,19 @@ order:
 1. **Stop the review.** Stop the local app (`run.appStop`) and close the board's Lavish session
    (`lavish-axi end <run.board>`). Stop the maintainer: for `run.maintainer: firstmate`, send
    Firstmate an inbox note that the review of spec <SPEC-ID> is finished and its maintainer can
-   stop; for `agent`, stop the background agent when it is still running.
-   **Complete when** `run.app` no longer answers and no maintainer is running. Skip when no
-   review ran.
-2. **Check the suite's HEAD.** The review board's final check runs the full suite once and sets
+   stop; for `agent`, stop the background agent when it is still running. Remove the review
+   copy (`git -C <root> worktree remove --force <run.appWorktree>`): the page wrote only test
+   data there. Then run `git -C <run.worktree> status --short`; uncommitted files there are
+   page or test writes the review left behind, so ask the user whether to commit them, keep them
+   on a side branch, or delete them, before step 2.
+   **Complete when** `run.app` no longer answers, no maintainer is running, the review copy is
+   gone and the integration worktree is clean. Skip when no review ran.
+2. **Check the suite's HEAD.** First `git fetch` and merge `<remote>/<parent-branch>` into the
+   integrated HEAD when it is not an ancestor yet: another run may have landed on the parent
+   branch during the review. The review board's final check runs the full suite once and sets
    `run.suiteHead`; a skipped review leaves Completion's. When `run.suiteHead` equals the
-   integrated HEAD, go on. Only when they differ (something merged after the board closed),
+   integrated HEAD, go on. Only when they differ (something merged after the board closed, or
+   the remote merge above),
    run Completion's full suite again, same variant, under its measure rules, post the result
    on the spec, and set `run.suiteHead`; the rest of the run record stays as it is. Hold the
    full-suite lock while it runs (`references/full-suite-lock.md`).
@@ -347,9 +354,15 @@ order:
    **Complete when** the pipeline of the push finished and its result is posted.
 5. **Merge.** Once the pipeline passed, ask the user to approve the merge. On their
    explicit word, merge the merge request with the tool the tracker instructions name (`glab mr
-   merge`, `gh pr merge`). The merge waits for that word. Skip after a direct push.
-   **Complete when** the merge request is merged, or the user's answer is recorded.
+   merge`, `gh pr merge`). The merge waits for that word. Skip the approval after a direct push.
+   Then wait for the parent branch's pipeline on the merge commit (or on the direct push): it
+   can run jobs the merge-request pipeline skips, such as a release or as-shipped build.
+   **Complete when** the merge request is merged and the parent branch's pipeline on its merge
+   commit passed, or that pipeline's failure is posted on the spec and told to the user.
 6. **Clean up** (below).
+7. **Close the spec.** Follow the tracker instructions' steps for a spec whose work merged:
+   closing note and close, milestone progress, closing the milestone when this was its spec.
+   **Complete when** each step the tracker instructions name for a merged spec is done.
 
 ### Push
 
@@ -369,8 +382,10 @@ straight to the parent branch only when the user asked for that.
 
 ### Clean up
 
+Run every command from the repository root, with `git -C <root>`: the removal deletes the
+integration worktree, and any command whose working directory is inside it fails after that.
 Stop the build servers (they hold files open, and `git worktree remove` then fails
-with "Permission denied"), run `git worktree remove <worktree-folder>/spec-<SPEC-ID>`, and run
+with "Permission denied"), run `git -C <root> worktree remove <worktree-folder>/spec-<SPEC-ID>`, and run
 `git -C <root> switch <parent-branch>` in the folder step 1 detached. Delete `frontier.md` when
 it lives in the worktree folder.
 

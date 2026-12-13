@@ -33,9 +33,13 @@ Use `run.appStart` when the run record has one. Otherwise find how to run the pr
 skill, else the run instructions in its `AGENTS.md`. When neither exists, end your turn with
 the question as your result, so the invoking session asks the user and sends the answer back.
 Keep the answer in `run.appStart`.
-Copy the gitignored local settings the app needs (such as `appsettings.Development.json`) from
-the main checkout (`run.repo`) into the integration worktree (`run.worktree`). Start the app
-there on `run.branch`, then fill `run.app`, `run.appStart` and `run.appStop`.
+Start the app in a **review copy**, never in the integration worktree: the user's clicks on the
+page can write files (saves, uploads, generated assets), and those must stay out of the branch.
+Create it with `git -C <run.repo> worktree add --detach <worktree-folder>/review-<SPEC-ID> <run.head>`
+and keep its path in `run.appWorktree`. Copy the gitignored local settings the app needs (such
+as `appsettings.Development.json`) from the main checkout (`run.repo`) into the review copy,
+install its packages there as the run recipe needs, start the app, then fill `run.app`,
+`run.appStart` and `run.appStop`.
 
 **Complete when** the page at `run.app` loads in a browser with no start error, on the address
 the user will open (local or tailnet), on the branch's current HEAD.
@@ -111,8 +115,9 @@ integrated or failed.
    drops `state` and gets `fixedIn: <round>`; a failed fix stays `being-fixed` with the
    reason in `stateNote`. Turn new `proved:`, `look:` and `ruled:` lines from the fix
    hand-backs into items and rulings taken.
-2. Restart the app on the updated branch (`run.appStop`, then step 1's start) in the
-   background beside the round's last affected-test run.
+2. Restart the app on the updated branch in the background beside the round's last
+   affected-test run: `run.appStop`, `git -C <run.repo> worktree remove --force <run.appWorktree>`
+   (only test data lives there), then step 1's start on the new head.
 
 **Complete when** the record holds the new round and head, no item from this round's fixes is
 still `being-fixed` without a reason, and step 1's completion holds on the new head. Then
