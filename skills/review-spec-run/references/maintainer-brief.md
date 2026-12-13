@@ -33,7 +33,9 @@ Use `run.appStart` when the run record has one. Otherwise find how to run the pr
 skill, else the run instructions in its `AGENTS.md`. When neither exists, end your turn with
 the question as your result, so the invoking session asks the user and sends the answer back.
 Keep the answer in `run.appStart`.
-Start the app in a **review copy**, never in the integration worktree: the user's clicks on the
+When the run record holds a running app (`run.appStop`) but no `run.appWorktree`, run
+`run.appStop` first: that app runs in the integration worktree. Start the app in a **review
+copy**, never in the integration worktree: the user's clicks on the
 page can write files (saves, uploads, generated assets), and those must stay out of the branch.
 Create it with `git -C <run.repo> worktree add --detach <worktree-folder>/review-<SPEC-ID> <run.head>`
 and keep its path in `run.appWorktree`. When a restarted maintainer finds `run.appWorktree`
