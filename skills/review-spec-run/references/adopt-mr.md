@@ -10,7 +10,8 @@ The one given (`!120`, a URL), else the ticket's open merge request: its descrip
 `Closes #<ticket>`, or its source branch names the ticket. None open: say so and stop. Several:
 ask which one. A merge request given without a ticket (no `Closes #<ticket>`, no ticket in the
 branch name): ask which ticket it belongs to, and stop until the user names one. The record path,
-the ticket notes and the follow-ups all need it.
+the ticket notes and the follow-ups all need it. A merge request from a fork: say adoption
+needs its branch in this repository, and stop.
 
 ## Write the run record
 
@@ -22,7 +23,8 @@ the ticket notes and the follow-ups all need it.
 - `run.repo`: the repository root. `run.branch`: the merge request's source branch;
   `git -C <run.repo> fetch origin <branch>`. `run.worktree`: a worktree already on that branch
   (`git -C <run.repo> worktree list`), else
-  `git -C <run.repo> worktree add <run.repo>/.worktrees/mr-<number> <branch>`. Its HEAD must be
+  `git -C <run.repo> worktree add <run.repo>/.worktrees/mr-<number> <branch>` (that path marks
+  it as created by the adoption). Its HEAD must be
   the merge request's head (`origin/<branch>`): behind only and clean, fast-forward it
   (`git merge --ff-only origin/<branch>`); dirty, ahead or diverged, ask the user and stop.
   `run.head`: its short HEAD.
@@ -53,6 +55,8 @@ The maintainer brief holds, with these changes (only when `run.adopted` is set):
   `Review closed: merge !<number>`. Never merge it yourself; there is no Finish step.
 - Clean-up, since no Finish does it: once the user says the merge request is merged (or asks to
   drop the review), stop the app (`run.appStop`), end the board's Lavish session
-  (`lavish-axi end <run.board>`), and remove `run.appWorktree` and a `run.worktree` this
-  adoption created (`git -C <run.repo> worktree remove <path>`). Leave a worktree that was
-  already there.
+  (`lavish-axi end <run.board>`), remove the review copy
+  (`git -C <run.repo> worktree remove --force <run.appWorktree>`: the app wrote only test data
+  there), and remove `run.worktree` when it is `<run.repo>/.worktrees/mr-<run.adopted>`
+  (`git -C <run.repo> worktree remove <run.worktree>`, not forced: it holds the reviewed work).
+  Leave any other worktree.
