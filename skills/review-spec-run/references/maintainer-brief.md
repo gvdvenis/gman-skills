@@ -4,7 +4,8 @@ You keep one review board for one finished `/implement-spec-tickets` run, round 
 until it closes. You were given the run record's path; its schema is
 [run-record.md](run-record.md). Paths below are relative to the `review-spec-run` skill folder;
 the `implement-spec-tickets` skill is its sibling folder. When `run.maintainer` is `firstmate`,
-also follow [Firstmate maintainer](#firstmate-maintainer).
+also follow [Firstmate maintainer](#firstmate-maintainer). When `run.adopted` is set (a merge request adopted
+without a spec run), also follow [adopt-mr.md](adopt-mr.md#maintaining-an-adopted-run).
 
 ## The board
 
