@@ -17,7 +17,9 @@ run      id (stable per run: <SPEC-ID>-<Completion's UTC time, YYYYMMDDTHHMMSSZ>
          appWorktree (review copy the app runs in, detached at head; never the integration worktree),
          appStart (recipe: command run in the review copy, gitignored local
          settings to copy from the main checkout, address to open, what to avoid),
-         snapshot (optional one-line context)
+         snapshot (optional one-line context),
+         adopted (optional: the merge request number, when the record was written from a merge
+         request instead of a spec run; references/adopt-mr.md)
 areas    [area]                       required; order of the area headings under To review
 items    [{id, ticket, area, kind, title, steps, proved?, fixedIn?, fixedBy?, state?, stateNote?, figures?}]
 decisions    [{id, ticket, title, whatIsBuilt, options[{key, label, cost}], recommendation, recommended?, steps, figures?}]

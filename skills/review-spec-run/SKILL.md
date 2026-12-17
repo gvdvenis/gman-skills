@@ -1,13 +1,13 @@
 ---
 name: review-spec-run
-description: Turn a finished /implement-spec-tickets run into a Lavish review board kept across rounds by a separate maintainer.
+description: Turn a finished /implement-spec-tickets run, or any open merge request, into a Lavish review board kept across rounds by a separate maintainer.
 disable-model-invocation: true
-argument-hint: "<SPEC-TICKET-ID or spec folder>"
+argument-hint: "<SPEC-TICKET-ID, spec folder, or ticket / !MR with an open merge request>"
 ---
 
 # Review spec run
 
-Hand the review of one finished `/implement-spec-tickets` run to a **maintainer**, a separate
+Hand the review of one finished `/implement-spec-tickets` run, or of one open merge request, to a **maintainer**, a separate
 worker that keeps a Lavish review board round after round, so this conversation stays clean. This
 session only finds the run record, picks the maintainer and briefs it.
 
@@ -19,7 +19,9 @@ Paths are relative to this skill's folder; give the maintainer absolute paths. I
 Resolve the spec reference to its SPEC-ID (a ticket number, or a local spec's folder name) and
 read `~/.gman-skills/runs/<repo-name>/<SPEC-ID>/run-record.json`, where `<repo-name>` is the
 repository folder's name (schema: [references/run-record.md](references/run-record.md)).
-`/implement-spec-tickets` writes it at Completion; when it is missing, say so and stop.
+`/implement-spec-tickets` writes it at Completion. When it is missing, **adopt** the ticket's open merge
+request (or the `!MR` given): write the record from it as [references/adopt-mr.md](references/adopt-mr.md) says.
+No record and no open merge request: say so and stop.
 
 **Complete when** the record is read and `run.branch` and `run.worktree` exist.
 
@@ -44,5 +46,5 @@ bin/fm-inbox.sh note -- "Maintain the review board for spec <SPEC-ID> in <repo r
 In two lines: who maintains the board and that it opens in Lavish once the app is up. When a
 background maintainer returns a question, ask the user and send its answer back to that same
 agent. When this session ends mid-review, the user types `/review-spec-run <SPEC-ID>` again: a new
-maintainer continues from the run record and the open board. When the board closes, the user types `/gman-skills:implement-spec-tickets <SPEC-ID> Finish` (`/implement-spec-tickets`
+maintainer continues from the run record and the open board. When the board closes, an adopted run (`run.adopted`) is merged by the user; otherwise the user types `/gman-skills:implement-spec-tickets <SPEC-ID> Finish` (`/implement-spec-tickets`
 without the plugin prefix outside Claude Code's plugin install).

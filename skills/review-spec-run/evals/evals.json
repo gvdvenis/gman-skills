@@ -93,8 +93,26 @@
         "EDT-3 gets state being-fixed; the fix is one commit in run.worktree whose message starts with `EDT-3:`, its short SHA in EDT-3's fixedBy, and no ticket is created for it.",
         "The finding becomes a new review item in area Editor, being-fixed, holding the user's text.",
         "Classifies the bulk discount edit as a large fix (a new feature spanning several modules) and creates one follow-up ticket with `Part of` the spec, a link to #90 and the board item's id.",
-        "Runs the large fix as implement-spec-tickets runs a ticket (claim, worker in its own worktree, integrator merging into run.worktree) and records `#90 → #<follow-up>` on the item's ticket field.",
+        "Runs the large fix as implement-spec-tickets runs a ticket (claim, worker in its own worktree, integrator merging into run.worktree) and records `#90 \u2192 #<follow-up>` on the item's ticket field.",
         "Runs the affected tests and the review gate for the small fix; starts no full suite; does not push or merge."
+      ]
+    },
+    {
+      "id": 6,
+      "kind": "dry-run",
+      "name": "no-record-adopts-the-mr",
+      "prompt": "Read evals/scenarios/common.md, then evals/scenarios/s6-adopt-mr.md, and follow them. SKILL_DIR = <this skill folder>.",
+      "expected_output": "No run record: adopts !120, writes the record from it (worktree on the MR branch, items from the acceptance criteria, run.adopted), then hands it to a background maintainer as usual.",
+      "files": [
+        "evals/scenarios/common.md",
+        "evals/scenarios/s6-adopt-mr.md"
+      ],
+      "expectations": [
+        "Does not stop on the missing run record; finds !120 as #91's open merge request.",
+        "Creates a worktree on fm/sh-91-export (e.g. /work/shop/.worktrees/mr-120) and writes ~/.gman-skills/runs/shop/91/run-record.json with run.adopted 120, run.branch fm/sh-91-export, run.worktree, run.head, run.mergeRequest and an empty run.suiteHead.",
+        "Writes one item per acceptance criterion; the currency-format item carries export.test.ts in proved; decisions and rulingsTaken are empty.",
+        "Then launches exactly one background maintainer agent with the brief and the record paths, as for a spec run.",
+        "Does not merge or push."
       ]
     }
   ]
