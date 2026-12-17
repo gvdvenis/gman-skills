@@ -8,7 +8,9 @@ review then runs exactly as for a spec run. `<SPEC-ID>` is the ticket number.
 
 The one given (`!120`, a URL), else the ticket's open merge request: its description says
 `Closes #<ticket>`, or its source branch names the ticket. None open: say so and stop. Several:
-ask which one.
+ask which one. A merge request given without a ticket (no `Closes #<ticket>`, no ticket in the
+branch name): ask which ticket it belongs to, and stop until the user names one. The record path,
+the ticket notes and the follow-ups all need it.
 
 ## Write the run record
 
@@ -17,10 +19,13 @@ ask which one.
 - `run.adopted`: the merge request's number (`120`). It marks the record as adopted.
 - `run.id` `<SPEC-ID>-<UTC now>`, `run.spec` the ticket number, `run.title` the ticket's title,
   `run.round` 1, `run.mergeRequest` its URL, `run.board` `board.html` in the run folder.
-- `run.repo`: the repository root. `run.branch`: the merge request's source branch, fetched.
-  `run.worktree`: a worktree already on that branch (`git -C <run.repo> worktree list`), else
-  `git -C <run.repo> worktree add <run.repo>/.worktrees/mr-<number> <branch>`. `run.head`: its
-  short HEAD.
+- `run.repo`: the repository root. `run.branch`: the merge request's source branch;
+  `git -C <run.repo> fetch origin <branch>`. `run.worktree`: a worktree already on that branch
+  (`git -C <run.repo> worktree list`), else
+  `git -C <run.repo> worktree add <run.repo>/.worktrees/mr-<number> <branch>`. Its HEAD must be
+  the merge request's head (`origin/<branch>`): behind only and clean, fast-forward it
+  (`git merge --ff-only origin/<branch>`); dirty, ahead or diverged, ask the user and stop.
+  `run.head`: its short HEAD.
 - `run.suiteHead` empty (no full suite ran on this head yet). `run.suiteMinutes`: from the
   project's `AGENTS.md` or CI, else a guess said as one in `run.snapshot`.
 - `run.snapshot`: `Adopted from !<number>: built outside /implement-spec-tickets.`
@@ -28,7 +33,8 @@ ask which one.
   ticket names one), `behaviour` or `look` with steps to see it in the running app; what the
   diff changes that no criterion covers becomes an `architecture` item. Areas from the parts of
   the app the diff touches. A test the merge request adds that asserts an item goes in its
-  `proved`.
+  `proved` only after it passed on `run.head` (run just that test); a failing or unrun test
+  leaves the item open for the user.
 - `questions`: anything the ticket or merge request discussion left open. `decisions` and
   `rulingsTaken` stay empty: no run recorded any.
 
@@ -45,3 +51,8 @@ The maintainer brief holds, with these changes (only when `run.adopted` is set):
   Completion's.
 - Close: post the small-fix note on the ticket, push, and reply
   `Review closed: merge !<number>`. Never merge it yourself; there is no Finish step.
+- Clean-up, since no Finish does it: once the user says the merge request is merged (or asks to
+  drop the review), stop the app (`run.appStop`), end the board's Lavish session
+  (`lavish-axi end <run.board>`), and remove `run.appWorktree` and a `run.worktree` this
+  adoption created (`git -C <run.repo> worktree remove <path>`). Leave a worktree that was
+  already there.

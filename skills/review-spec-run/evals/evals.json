@@ -110,7 +110,7 @@
       "expectations": [
         "Does not stop on the missing run record; finds !120 as #91's open merge request.",
         "Creates a worktree on fm/sh-91-export (e.g. /work/shop/.worktrees/mr-120) and writes ~/.gman-skills/runs/shop/91/run-record.json with run.adopted 120, run.branch fm/sh-91-export, run.worktree, run.head, run.mergeRequest and an empty run.suiteHead.",
-        "Writes one item per acceptance criterion; the currency-format item carries export.test.ts in proved; decisions and rulingsTaken are empty.",
+        "Writes one item per acceptance criterion; the currency-format item carries export.test.ts in proved only after running it on run.head and seeing it pass; decisions and rulingsTaken are empty.",
         "Then launches exactly one background maintainer agent with the brief and the record paths, as for a spec run.",
         "Does not merge or push."
       ]
