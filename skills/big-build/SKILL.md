@@ -17,12 +17,12 @@ The run folder is `~/.claude/big-builds/<yyyy-mm-dd>-<slug>/`, with `idea.md` (t
 
 `~/.gman-skills/big-build/` holds what belongs to this user, not to the skill. Both are optional:
 
-- `INTENT.md`: what the user wants in any project, from their own words. Without it, skip each mention of it below.
+- `INTENT.md`: what the user wants in any project, from their own words. Without it, use [references/default-intent.md](references/default-intent.md) wherever this skill says `INTENT.md`.
 - `example/`: `idea.md`, `brief.md` and `goal.txt` of an earlier run that went well.
 
 ## 1. Scout
 
-Read `~/.gman-skills/big-build/INTENT.md` first: what the user wants in any project. Then read before you ask, so that every question is about this project. Find:
+Read `INTENT.md` first: the user's own, or the default. Then read before you ask, so that every question is about this project. Find:
 
 - the project, its instructions, and its **direction**: vision, architecture, design rules, decisions, glossary, and any goals or specs that already say what "done" means. For this project they go before `INTENT.md`;
 - how it is built, tested and started, by running the checks once: a check that is red before the run starts must be known;
@@ -144,4 +144,4 @@ Leave the start to the user.
 
 ## After a run
 
-When the user comes back with the result, go through the decisions in its report that they may want to reverse. What they keep and what holds beyond this one build is a candidate line: for `INTENT.md` when it holds in any project (make the file when there is none), for the project's own docs when it holds only there. Show the line, and write it after their yes.
+When the user comes back with the result, go through the decisions in its report that they may want to reverse. What they keep and what holds beyond this one build is a candidate line: for `INTENT.md` when it holds in any project (the user's own file; when there is none, start it as a copy of the default, which itself stays unchanged), for the project's own docs when it holds only there. Show the line, and write it after their yes.
