@@ -1,0 +1,12 @@
+/goal {{The result in one sentence}}, following the full brief in {{absolute path of brief.md}}. Read that file completely before anything else, and again after every context compaction. {{I'm away and can't answer questions.}} {{Who decides what, in one sentence.}}
+
+I authorize you to {{the same permissions as in the brief, with their specifics: which branches, which remote, which folders}}. Leave alone: {{the live things, short}}. {{Merge no PR.}}
+
+The goal is met when your latest message shows all of this, with command output, a file path or a link as proof. Proof from earlier in this run counts; it does not have to be made again.
+1. {{Main result: what was seen working, and the proof.}}
+2. {{...}}
+3. {{The checks: which commands pass, and where.}}
+4. {{The state you leave: what keeps running, by name, and that nothing else of this session does.}}
+5. {{path of the report}} is saved{{, committed and pushed}}, and has every part the brief asks for.
+
+A check that stays blocked after three different attempts counts as met when your message shows the attempts and the blocker. Work that was simply not done does not count. {{The goal also ends when your message shows the start time from <path of the plan>, a `date` output more than <n> hours later, the saved report, and a list of what is unfinished.}}
