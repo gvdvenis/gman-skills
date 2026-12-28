@@ -12,6 +12,7 @@ manifests and `npx skills` read it:
 - `skills/implement-spec-tickets/` - implements every ticket of one spec with parallel worktree agents (user-invocable).
 - `skills/review-spec-run/` - review board for a finished implement-spec-tickets run or an adopted open merge request, kept across rounds by a separate maintainer (user-invocable). Board generator: `scripts/build-board.mjs`.
 - `skills/prototype-to-spec/` - turns approved prototypes into a spec with a prototype coverage table (user-invocable).
+- `skills/big-build/` - prepares one long unattended `/goal` run from a rough idea (user-invocable). The user's own files live in `~/.gman-skills/big-build/`, never in this repo. Test: `tests/big-build/run-big-build-test.sh`.
 - `skills/vsreview/` - Firstmate helper: opens a finished crewmate task in VS Code (user-invocable). Test: `tests/vsreview/run-vsreview-test.sh`.
 - `skills/use-plain-language/` - plain-language rules, loaded at every session start by the plugin hook (not invocable).
 - `src/report-server/` - C# report-server source, built and published to GitHub Releases.
