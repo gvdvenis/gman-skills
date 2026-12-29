@@ -9,4 +9,4 @@ The goal is met when your latest message shows all of this, with command output,
 4. {{The state you leave: what keeps running, by name, and that nothing else of this session does.}}
 5. {{path of the report}} is saved{{, committed and pushed}}, and has every part the brief asks for.
 
-A check that stays blocked after three different attempts counts as met when your message shows the attempts and the blocker. Work that was simply not done does not count. {{The goal also ends when your message shows the start time from <path of the plan>, a `date` output more than <n> hours later, the saved report, and a list of what is unfinished.}}
+A check that stays blocked after three different attempts counts as met when your message shows the attempts and the blocker. Work that was simply not done does not count. The goal also ends when your message shows the start time from {{path of the plan}}, a `date` output more than {{n}} hours later, the saved report, and a list of what is unfinished.

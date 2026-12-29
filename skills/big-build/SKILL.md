@@ -37,14 +37,14 @@ For each part of the idea, look in the code for where it would land and what is 
 
 Ask with `AskUserQuestion`, in at most three rounds of up to four questions. Skip what the idea, the project's direction or `INTENT.md` already answers; name those answers in the text, so the user can object. Ask where they contradict each other or the idea, and give every question a recommended answer that comes from the scouting. Show in the text before a round what you found that makes the question matter.
 
-**Size it first.** Work for one normal session: say so, and offer to do it now without a run. More than one run can prove, such as several products, or checks that need days or other people: propose the first run that ends in something usable, and name the rest as later runs.
+**Size it first.** Work for one normal session: say so, and offer to do it now without a run. Count the proving too: rounds times minutes per round. When it takes longer than the building, say so and offer a lower bar. More than one run can prove, such as several products, or checks that need days or other people: propose the first run that ends in something usable, and name the rest as later runs.
 
 **Round 1, scope.**
 - The end product: what does the user open or do first when it is finished?
 - What must be in, what may be left out when time runs short, and what is out.
 - How much freedom: exactly this, this plus improvements, or surprise me.
 
-**Round 2, proof.** Draft three to eight checks, one per main result, and show them in the text. For each: what is seen working, and which proof shows it. Ask which to change, drop or add. Offer one or two higher bars ("a helper who has not seen the plan uses it with only your words"), and one check on the whole: the result used from start to end the way its real user will, or for a text, read by someone who only has the text.
+**Round 2, proof.** Draft three to eight checks, one per main result, and show them in the text. For each: what is seen working, which proof shows it, and, when an agent judges it, the pass mark and the most rounds it may take. Ask which to change, drop or add. Offer one or two higher bars ("a helper who has not seen the plan uses it with only your words"), and one check on the whole: the result used from start to end the way its real user will, or for a text, read by someone who only has the text.
 
 **Round 3, limits.**
 - What the run may do without asking: branches, pushes, PRs, installs, real agents or paid calls, writing to real trackers or services. Recommend that it merges nothing and tests writes on throwaway data.
@@ -52,7 +52,7 @@ Ask with `AskUserQuestion`, in at most three rounds of up to four questions. Ski
 - What it must leave alone. Name the live things you found, and offer a **block** for each one whose loss would hurt (multi-select, the important ones recommended). A limit in words can get lost when a long conversation is compacted; a block stays.
 - For a new web UI in a project without a stack: which stack. Show what the neighbouring projects use, and recommend one with its reason.
 - Who decides during the run: a stand-in for the user (Fable), the builder alone, or nobody: the run takes the choice that is easiest to reverse and lists the question in the report. Recommend the last for product questions where others own the product too.
-- Size: a deadline, the number of helpers, model and effort. Recommend the newest Opus on the effort its prompting guide starts from, and one helper per part that can really be built side by side, at most four and fewer when memory is short. Say what is known about cost: see [references/reference-run.md](references/reference-run.md).
+- Size: a deadline (every run has one: recommend the time for building and proving, plus a quarter), the number of helpers, model and effort. Recommend the newest Opus on the effort its prompting guide starts from, and one helper per part that can really be built side by side, at most four and fewer when memory is short. Say what is known about cost: see [references/reference-run.md](references/reference-run.md).
 
 An authorization goes into the brief only when the user gave it here or in the idea.
 
@@ -86,6 +86,7 @@ The bullets under "How to work" are the recipe for a new product built in parts.
 - **Clean-up of bugs and friction:** the list is the plan. Each fix shows the failure before and its absence after, and looks for the same cause elsewhere.
 - **Library or command-line tool:** the interface comes first, with real examples of its use, and the proof is a fresh install used through that interface.
 - **Data or infrastructure:** a rehearsal on a copy, counts and samples compared before and after, and a roll-back that was really tried.
+- **How an agent behaves** (prompts, tools, skills, conversations): a scored set of cases before the first change, and the walk by a fresh helper only at the end. Follow [references/agent-behaviour.md](references/agent-behaviour.md), also for its check in the goal.
 - **Research or writing:** each claim has a source the run opened. The result says how sure it is and what was not checked.
 - **A folder without git:** the run starts with `git init` and a first commit, so there is a way back.
  State results and proof, and leave the how to the builder, except where the user or the project decided it. Write in the user's voice ("I want"), in the present, with real paths and commands.
@@ -105,7 +106,9 @@ Write each check in the goal so that it can be read in only one way. The goal ch
 
 - Name the proof: command output, a link, a file path, a screenshot path.
 - Name what may stay running, and have it started outside the session, such as its own service: the goal is not checked while a helper or background command of the session still runs. Without a reason to keep something up, nothing stays, and the report has the start command.
-- Keep the clauses that end the run: proof from earlier in the run counts, a blocker with three attempts counts, and the deadline ends it.
+- **Limit what an agent judges.** An agent answers a little differently each time. When one conversation goes well 8 times out of 10, ten in a row go well in about 1 round of 10, without any fault left to fix. So such a check has a pass mark and a most number of rounds: "at least 9 of 10 smooth in the last round, after at most 3 rounds; what still stumbles is in the report". Never "all of them, smoothly, at the end". When the behaviour of an agent is the work itself, use the check from [references/agent-behaviour.md](references/agent-behaviour.md).
+- **Never ask for costly proof "on the final version".** Each repair would make all of it old. After a change only what it touches is proved again; cheap checks, such as the tests, run on the final version.
+- Keep the clauses that end the run: proof from earlier in the run counts, a blocker with three attempts counts, and the deadline ends it. None of the three is optional.
 
 **Done when** every sentence of `idea.md` is accounted for, every agreed check is in the goal, everything else is in the brief, and each fact stands in one of the two. Permissions and limits stand in both: auto mode's own check reads the goal, not the brief.
 
@@ -138,7 +141,7 @@ End with the one line, alone in a code block, for a normal terminal:
 <run folder>/start.sh
 ```
 
-Below it, in a few lines: check that the status bar says `auto mode on`; stay until the first push or first saved result, because a missing permission shows up there; keep the computer awake; after a stop, run the same line again, which continues the session; and when the terminal says `Goal cleared`, fix the cause it names and paste the text of `goal.txt`.
+Below it, in a few lines: check that the status bar says `auto mode on`; stay until the first push or first saved result, because a missing permission shows up there; keep the computer awake; after a stop, run the same line again, which continues the session; and when the terminal says `Goal cleared`, fix the cause it names and paste the text of `goal.txt`. To change the scope during the run, change `brief.md` and `goal.txt` and paste the new goal: the goal check goes by that text, and keeps refusing on what was only dropped in the chat.
 
 Leave the start to the user.
 

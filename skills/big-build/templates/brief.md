@@ -33,9 +33,11 @@ Where this brief and a project file disagree, this brief wins for this run. Log 
 - **Decisions.** {{Fable stands in for me: a subagent with `model: fable`. Questions that shape the product, are expensive to reverse or change my daily work go there, collected in one batch, each with options, an example and your recommendation, and with the files under "Read first" that show what I want. It answers as I would. Its answer is the decision, and it can't widen the Limits.}} Decide small things yourself. Log each decision in `{{path}}`: the question, the choice, the reason, how to reverse it.
 - **Real use is the proof.** Tests come with the code; a result counts as seen working when you used it the way I will. Follow a flaky test or a strange result to its cause. Fix a failing check at its cause; list each check you changed or dropped in the report, with the reason.
 - **Walk it as me.** When the parts work, go through the whole product the way I use it each day, and look for what works in one place and not in the next. Fix it at the shared cause.
+- **Prove in few rounds.** Let testers work side by side from the first round, each with its own part and the starting state made by a script. Collect what a round finds and fix it together. After a fix, prove again only what it touches. The same fault for the second time: fix it in code, not with one more rule in a prompt.
+- **Say when proving runs away.** After two rounds that still find something, or when proving has taken longer than building, tell me in the chat: the numbers per round, what is left, and what I could drop. Go on within the limits of the goal without waiting for me.
 - **Always something that runs.** After each finished part, bring the combined version up to date.
 - **When blocked**, try a different approach. After three different attempts, record what you tried and go on with the rest.
-- **Time.** {{Write your first `date` output at the top of the plan. The deadline is <n> hours after it. Check `date` after each part. When a quarter is left, start nothing new: finish, check and report.}}
+- **Time.** Write your first `date` output at the top of the plan. The deadline is {{n}} hours after it. Check `date` after each part and each round of proving. When a quarter is left, start nothing new: finish, check and report.
 
 ## Delivery
 
