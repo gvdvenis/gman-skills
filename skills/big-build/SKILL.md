@@ -86,6 +86,7 @@ The bullets under "How to work" are the recipe for a new product built in parts.
 - **Clean-up of bugs and friction:** the list is the plan. Each fix shows the failure before and its absence after, and looks for the same cause elsewhere.
 - **Library or command-line tool:** the interface comes first, with real examples of its use, and the proof is a fresh install used through that interface.
 - **Data or infrastructure:** a rehearsal on a copy, counts and samples compared before and after, and a roll-back that was really tried.
+- **How an agent behaves** (prompts, tools, skills, conversations): a scored set of cases before the first change, and the walk by a fresh helper only at the end. Follow [references/agent-behaviour.md](references/agent-behaviour.md), also for its check in the goal.
 - **Research or writing:** each claim has a source the run opened. The result says how sure it is and what was not checked.
 - **A folder without git:** the run starts with `git init` and a first commit, so there is a way back.
  State results and proof, and leave the how to the builder, except where the user or the project decided it. Write in the user's voice ("I want"), in the present, with real paths and commands.
@@ -105,7 +106,7 @@ Write each check in the goal so that it can be read in only one way. The goal ch
 
 - Name the proof: command output, a link, a file path, a screenshot path.
 - Name what may stay running, and have it started outside the session, such as its own service: the goal is not checked while a helper or background command of the session still runs. Without a reason to keep something up, nothing stays, and the report has the start command.
-- **Limit what an agent judges.** An agent answers a little differently each time. When one conversation goes well 8 times out of 10, ten in a row go well in about 1 round of 10, without any fault left to fix. So such a check has a pass mark and a most number of rounds: "at least 9 of 10 smooth in the last round, after at most 3 rounds; what still stumbles is in the report". Never "all of them, smoothly, at the end".
+- **Limit what an agent judges.** An agent answers a little differently each time. When one conversation goes well 8 times out of 10, ten in a row go well in about 1 round of 10, without any fault left to fix. So such a check has a pass mark and a most number of rounds: "at least 9 of 10 smooth in the last round, after at most 3 rounds; what still stumbles is in the report". Never "all of them, smoothly, at the end". When the behaviour of an agent is the work itself, use the check from [references/agent-behaviour.md](references/agent-behaviour.md).
 - **Never ask for costly proof "on the final version".** Each repair would make all of it old. After a change only what it touches is proved again; cheap checks, such as the tests, run on the final version.
 - Keep the clauses that end the run: proof from earlier in the run counts, a blocker with three attempts counts, and the deadline ends it. None of the three is optional.
 
