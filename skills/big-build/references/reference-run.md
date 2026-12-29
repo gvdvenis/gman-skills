@@ -30,3 +30,16 @@ The project had a vision, design rules and decisions, but six of the seven goals
 ## What it missed
 
 Things that worked in one place and not in the next: the same input box had different features per screen. That is why the brief has a walk through the whole product as the user.
+
+## A later run that did not end
+
+A follow-up on the same project, whose goal was written without this skill: nine tickets, real trials, and "ten hard conversations, all ten smoothly at the end". It had no deadline and no clause that earlier proof counts.
+
+| | |
+|---|---|
+| Building, with the trials | under 3.5 hours |
+| Proving, nearly all of it the ten conversations | 12.5 hours |
+| Smooth at the first try, over the last four versions | 26 of 32 |
+| Report ready | after 11 hours; the goal check refused it, because the proof was not on the final version |
+
+The rounds found real faults that the tests did not, so the check was worth having. It lacked a pass mark and a limit. A round took 47 to 64 minutes with one tester; the last one, smaller and with two side by side, 29. And when the user narrowed the scope in the chat, the goal check went on refusing until they cleared the goal.
